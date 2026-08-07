@@ -20,6 +20,12 @@ row supersedes it, so the history of *why* remains readable.
 | 6 | What is the terminal? | Agent session console, not a PTY shell. See [Session Console](Session-Console) | 2026-08-07 |
 | 7 | How is cost measured? | Parse agent session logs, map to shipped price tables, label cost as an estimate. See [Monitor Screen](Essential-Tools#monitor-screen) | 2026-08-07 |
 | 8 | License? | Apache-2.0 — patent grant, and no copyleft barrier to adoption inside companies | 2026-08-07 |
+| 25 | Which tier does an **unrecognized** action land in? | **The most restrictive one — irreversible / outward-facing**, never read. So it always prompts in the moment and can never be allowlisted, and a new action type is classified explicitly in code with a test. Refines [decision 4](#foundational-decisions). Defaulting to read fails *silently* — a misclassified action does not error, does not log a denial, and does not prompt, so the first evidence is the thing it did. This is also what makes the open [action-type taxonomy](#open-questions) safe to leave open: anything outside it is gated at the top tier rather than waved through. See [action classification](Safeguards-and-Autonomy#action-classification) | 2026-08-07 |
+| 26 | What happens when the gate cannot obtain a decision? | **It denies — it never proceeds and never assumes consent.** A prompt that cannot be presented (UI failure, window gone, app quitting) is a denial, logged with Talos as the actor. A prompt the user has simply not answered **waits indefinitely, with no timeout**: an approval on a clock is consent nobody gave, and a denial on a clock is an outcome the user did not choose recorded against them. The session stays alive, Talos notifies that it needs the user, and `⌘.` stays reachable. See [the gate fails closed](Safeguards-and-Autonomy#the-gate-fails-closed) | 2026-08-07 |
+
+Decisions 25 and 26 are [Project Safeguards](Project-Library#safeguards) — rank 2 of the
+[authority order](Talos-Guidelines#authority-order), where the AI-editable column reads `❌ Never`.
+[Self-improver](Sub-function-Self-improver) may never modify Safeguards or its own tier.
 
 ---
 
