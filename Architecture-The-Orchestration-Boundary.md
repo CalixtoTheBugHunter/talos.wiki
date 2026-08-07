@@ -124,6 +124,43 @@ Each supported agent is a **thin adapter** declaring:
 
 **Adding an agent means writing one adapter, never touching Talos core.**
 
+That sentence constrains the six capabilities above, not merely the file count. Each rule below
+exists because an adapter can satisfy the list loosely and still force a core change on the next
+agent — and the second adapter is where that cost is discovered, by a contributor rather than by
+whoever wrote the first one.
+
+### A tool call and a permission request are two events
+
+**An adapter reports a tool call and a permission request as distinct, separately typed events —
+never as one.** A tool call is the agent stating what it intends to do, and it is what the
+[Safeguards gate](Safeguards-and-Autonomy) intercepts. A permission request is the agent CLI asking
+for consent of its own accord, which is a question put to Talos rather than an intent to run.
+
+Collapsing them removes the gate. Both arrive on the same stream in a similar shape, so a single
+event type makes the distinction a matter of which string the adapter happened to match, and the
+[interception that separates an orchestrator from a passthrough](#the-common-misreading) becomes
+accidental rather than structural.
+
+**An agent CLI's own permission prompt is never a Talos approval.** An adapter surfaces the request
+and carries back the decision the gate produced; it never answers on the user's behalf, and it never
+launches its CLI in a mode that suppresses or pre-approves the CLI's own prompts. An adapter that
+confirms a prompt itself has granted consent no user gave, and the
+[audit log](Safeguards-and-Autonomy#rules) then names an actor who never decided.
+
+### The adapter reports tokens as structured data
+
+**Token usage crosses the adapter boundary as structured data — counts and a model name — never as
+text for Talos core to parse.** Each agent CLI reports usage in its own shape, so whichever side
+parses it holds per-agent knowledge. Keeping the parser inside the adapter is what lets the
+[Monitor Screen](Essential-Tools#monitor-screen) map counts against
+[price tables shipped with the app](Essential-Tools#how-cost-is-measured) without ever learning a log
+format.
+
+A Monitor that parsed agent output itself would make every new agent a core change, which contradicts
+the rule above. The log format is also the most volatile part of an agent CLI — it changes on that
+CLI's release schedule, not Talos's — so the code tracking it belongs in the one module a contributor
+is expected to rewrite.
+
 ### Only the adapter layer spawns a process
 
 Talos runs [unsandboxed](Technology-and-Distribution#why-unsandboxed-is-safe-here) so that it can
@@ -138,7 +175,9 @@ Two rules follow, and both are testable:
 
 - A spawn anywhere outside the adapter layer is a **defect**, whatever it is for.
 - Whatever spawns must be able to kill: the user can
-  [stop any running session immediately, and stop means the process is killed](Safeguards-and-Autonomy#rules).
+  [stop any running session immediately, and stop means the process is killed](Safeguards-and-Autonomy#rules) —
+  [the whole process tree](Safeguards-and-Autonomy#stop-kills-the-tree), not the process Talos holds a
+  handle to.
 
 | Agent | Status |
 | --- | --- |
@@ -147,8 +186,9 @@ Two rules follow, and both are testable:
 | Codex CLI | Adapter-ready target |
 | Any Ollama-backed agent CLI | Adapter-ready target |
 
-Claude Code is the only MVP adapter because it has a stable session-log format, which the
-[Monitor Screen](Essential-Tools#monitor-screen) depends on for token parsing.
+Claude Code is the only MVP adapter because it has a stable session-log format, which its adapter
+parses into the structured token report the [Monitor Screen](Essential-Tools#monitor-screen)
+consumes.
 
 A project may configure **more than one agent**, and Talos orchestrates which one handles which
 job.

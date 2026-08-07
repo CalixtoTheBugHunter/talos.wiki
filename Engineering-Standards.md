@@ -25,6 +25,22 @@ it.
 SwiftLint and SwiftFormat are configured at the repo root in `.swiftlint.yml` and `.swiftformat`.
 Both are also wired as a pre-commit hook so failures surface before CI.
 
+### The suite installs nothing
+
+**No test requires an installed agent CLI, a real credential, or a network connection.** Adapter tests
+run against **recorded fixtures** — captured output of the real agent CLI, committed to the repo — and
+a fixture holding a token, a key, or a session identifier is a secret in git rather than a test asset.
+
+The rule is what makes an [agent adapter](Architecture-The-Orchestration-Boundary#agent-adapters) "the
+easiest high-value contribution" true in practice rather than in principle. A suite that needs Gemini
+CLI installed and authenticated cannot verify the Gemini adapter on a CI runner or on the machine of a
+contributor who uses a different agent, so the tests that matter get skipped by whoever has the
+shortest path — and a skipped test is indistinguishable from a passing one on a green run.
+
+Fixtures also fix the format drift problem in the right place. An agent CLI changes its output on its
+own release schedule, so a fixture is a dated record of what that CLI actually emitted, and updating
+one is a reviewable diff showing exactly what changed.
+
 ### CI pipeline order
 
 ```

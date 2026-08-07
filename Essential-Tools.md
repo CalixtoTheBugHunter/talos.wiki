@@ -17,6 +17,12 @@ Talos measures cost by **parsing each agent's own session output and logs** for 
 model names, then mapping them against **public price tables shipped with the app**. Records are
 stored locally in SQLite.
 
+The parsing happens **inside the agent adapter**, which reports
+[tokens as structured data](Architecture-The-Orchestration-Boundary#the-adapter-reports-tokens-as-structured-data).
+The Monitor knows counts and model names; it never knows a log format. Otherwise every new agent
+would be a change to the Monitor, and
+[adding an agent means writing one adapter](Architecture-The-Orchestration-Boundary#agent-adapters).
+
 | Metric | Accuracy |
 | --- | --- |
 | **Token counts** | Accurate — reported by the agent itself |

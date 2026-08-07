@@ -68,6 +68,23 @@ The "no pre-checked destructive defaults" rule is not politeness — it is the
 [no deceptive design](Vision-and-Principles#talos-is-not-a-place-for-deceptive-design) constraint
 applied to the one screen where a misclick costs the most.
 
+### Stop kills the tree
+
+Stop means the agent process **and every process it started** is dead. An agent CLI runs build tools,
+test runners, package managers, and language servers, so the process Talos holds a handle to is
+rarely the process doing the work.
+
+> **A surviving child is a failed stop, not a partial one.**
+
+An orphan keeps writing files, spending money, and holding locks after the user has been told the
+session is over — and it does it outside the [gate](#the-gate-fails-closed), because the session that
+would have intercepted its next action no longer exists. That is worse than a session that never
+stopped: the user has stopped watching.
+
+The guarantee therefore rests on whatever spawned the process
+([only the adapter layer](Architecture-The-Orchestration-Boundary#only-the-adapter-layer-spawns-a-process)),
+and it is testable — the assertion is that nothing survives, not that a termination signal was sent.
+
 ---
 
 ## The gate fails closed
