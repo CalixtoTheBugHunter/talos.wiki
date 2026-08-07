@@ -1,0 +1,26 @@
+### [🏠 Home](Home)
+
+**Foundations**
+- [Vision & Principles](Vision-and-Principles)
+- [Architecture: The Orchestration Boundary](Architecture-The-Orchestration-Boundary)
+- [Technology & Distribution](Technology-and-Distribution)
+
+**Sub-functions**
+- [Assistant](Sub-function-Assistant)
+- [Automator](Sub-function-Automator)
+- [Advisor](Sub-function-Advisor) 🔜
+- [Self-improver](Sub-function-Self-improver) 🔜
+
+**Configuration**
+- [Project Library](Project-Library)
+- [Talos Guidelines](Talos-Guidelines)
+
+**Behavior**
+- [Safeguards & Autonomy](Safeguards-and-Autonomy)
+- [Session Console](Session-Console)
+- [Essential Tools](Essential-Tools)
+
+**Delivery**
+- [MVP Definition of Done](MVP-Definition-of-Done)
+- [Roadmap: Post-MVP](Roadmap-Post-MVP)
+- [Contributing](Contributing)
