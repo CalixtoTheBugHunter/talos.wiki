@@ -13,6 +13,7 @@ not allowed to get wrong, because getting it wrong turns a later feature into a 
 | **[Advisor](Sub-function-Advisor)** | Scheduled improvement suggestions | Scheduler interface + suggestion→approval→board pipeline stubbed |
 | **[Self-improver](Sub-function-Self-improver)** | Scheduled guideline improvement | Proposal/approval data model + git-versioned guidelines |
 | **Talos Hub** | A higher level grouping all related projects in the same workflow, so sub-functions run across different projects in one workflow | Project identity must be **stable and referenceable**; nothing may assume exactly one project per session |
+| **Visual Response** | Richer AI output — images, charts, tables, diagrams | Output rendering must be a **pluggable renderer**, not hardcoded to Markdown text |
 | **Talos Teams** | Shared sessions across members of the same Hub or project | `.talos/` in the repo is already the shared substrate; keep all shareable state **out of local-only storage** |
 | **Voice Usage** | Connect AI APIs to use Talos by voice and get voice responses | Intent handling must **not be coupled to typed text** specifically |
 | **Visual Response** | Richer AI output — images, charts, tables, diagrams | Output rendering must be a **pluggable renderer**, not hardcoded to Markdown text |
