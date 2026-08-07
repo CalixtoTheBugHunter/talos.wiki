@@ -23,4 +23,9 @@
 **Delivery**
 - [MVP Definition of Done](MVP-Definition-of-Done)
 - [Roadmap: Post-MVP](Roadmap-Post-MVP)
+- [Engineering Standards](Engineering-Standards)
 - [Contributing](Contributing)
+
+**Reference**
+- [Decision Log](Decision-Log)
+- [📋 Project Board](https://github.com/users/CalixtoTheBugHunter/projects/5)

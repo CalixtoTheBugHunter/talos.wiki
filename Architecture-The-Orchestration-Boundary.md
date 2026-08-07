@@ -9,6 +9,79 @@ as the bridge between the user and the agents.
 
 ---
 
+## How a message actually flows
+
+The rule above is stated as a negative, so here is the positive version — the happy path, end to
+end:
+
+```
+1. You type a natural-language message in the Session Console.
+2. Talos assembles context: the sub-function's guideline set, Spec Drive,
+   Connectors, Board state, Safeguards, and relevant memories.
+3. Talos hands prompt + context to the CONNECTED AGENT CLI (a process it spawns).
+4. The agent CLI talks to its model provider, reasons, and runs its own tool calls.
+5. Every mutating tool call is intercepted by the Safeguards gate before it
+   executes — you approve or deny.
+6. Talos streams the agent's output back to you, then records the session,
+   tokens, and outcome.
+```
+
+As a diagram:
+
+```
+  You ──▶ Talos ──▶ agent CLI ──▶ model provider
+            │       (Claude Code)      │
+            │  ▲         │  ▲          │
+            │  │         ▼  │          │
+            │  │    Safeguards gate ◀──┘
+            │  │    (approve / deny)
+            ▼  │
+  You ◀── Talos
+```
+
+Talos is on the **left of the agent, never to the right of it.** The agent CLI owns the model
+call, the agent loop, and its own authentication. Talos never sees the provider.
+
+### The common misreading
+
+The most frequent mental-model error is collapsing "agent CLI" and "model" into one box:
+
+| ❌ Wrong | ✅ Right |
+| --- | --- |
+| `You → Talos → AI model → Talos → You` | `You → Talos → agent CLI → model provider` |
+
+Both diagrams look the same from the user's chair, which is exactly why the error is easy to make.
+But the wrong one implies Talos holds an API key and speaks a provider protocol — and building it
+that way violates [MVP Definition of Done](MVP-Definition-of-Done) item 11, which is checkable by
+grep. If you find yourself reaching for an HTTP client, the model has drifted.
+
+A second, subtler misreading is treating step 5 as part of the agent's reply. It is not — it
+**interrupts** the reply. The gate sits between the agent's intent and actual execution. That
+interception is the difference between an orchestrator and a passthrough.
+
+### What is persistent context, and what is not
+
+The [Project Library](Project-Library) and [Editable Talos Guidelines](Talos-Guidelines) are the
+persistent context assembled into every prompt. One thing that looks like context is not:
+
+| Assembled into the prompt | Never leaves Talos |
+| --- | --- |
+| Editable Talos Guidelines (per sub-function) | [Root Talos Guidelines](Talos-Guidelines#root-talos-guidelines) — compiled into the app |
+| [Spec Drive](Project-Library#spec-drive) | Model API keys — Talos holds none |
+| [Connectors](Project-Library#connectors), [Board](Project-Library#board) state | |
+| [Safeguards](Project-Library#safeguards) | |
+| Relevant [memories](Essential-Tools#local-persistent-memories) | |
+
+Safeguards appear in both roles, and the distinction matters: the copy in the prompt is
+**advisory** — it tells the agent what the rules are. The gate in Talos is **enforcement** — it is
+what makes the rules true when the agent ignores them, whether through error or through
+[prompt injection](Safeguards-and-Autonomy#prompt-injection-posture).
+
+The [sub-functions](Home#how-talos-works) are not different pipelines. They are different **modes**
+of this one pipeline — different guideline sets, different autonomy tiers, different triggers.
+
+---
+
 ## Division of responsibility
 
 | Talos owns | The connected agent owns |

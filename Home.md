@@ -38,9 +38,10 @@ thing that makes a project usable by AI agents. It has five parts: **AI Agent**,
 
 - **New to Talos?** → [Vision & Principles](Vision-and-Principles)
 - **Want to understand the architecture?** → [Architecture: The Orchestration Boundary](Architecture-The-Orchestration-Boundary)
+- **Just want to see how a message flows?** → [How a message actually flows](Architecture-The-Orchestration-Boundary#how-a-message-actually-flows)
 - **Setting up a project?** → [Project Library](Project-Library)
 - **Worried about what Talos can do on its own?** → [Safeguards & Autonomy](Safeguards-and-Autonomy)
-- **Want to contribute?** → [Contributing](Contributing)
+- **Want to contribute?** → [Contributing](Contributing) and [Engineering Standards](Engineering-Standards)
 
 ---
 
@@ -77,3 +78,5 @@ Talos v1.0 ships when all of the following are true. Full detail:
 | **Platform** | macOS 26+, Apple Silicon only |
 | **Status** | Pre-MVP |
 | **Telemetry** | None. No analytics, no phone-home. |
+| **Board** | [Talos Board](https://github.com/users/CalixtoTheBugHunter/projects/5) |
+| **Decisions** | [Decision Log](Decision-Log) |

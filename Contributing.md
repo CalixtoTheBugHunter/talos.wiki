@@ -72,6 +72,24 @@ Full detail: [Technology & Distribution](Technology-and-Distribution).
 
 ---
 
+## How to work: tests, commits, releases
+
+Before opening your first PR, read [Engineering Standards](Engineering-Standards). The short
+version:
+
+- Tests use **Swift Testing**; **SwiftLint** and **SwiftFormat** run in CI as required checks.
+- Commits and squash-merge PR titles follow
+  **[Conventional Commits](Engineering-Standards#conventional-commits)** — the release changelog is
+  generated from them.
+- `main` requires a PR with 1 approval, green checks, **linear history**, and **signed commits**.
+- Releases are **tag-driven**. Nothing is built by hand.
+- A PR that touches behavior described in this wiki updates the wiki in the **same PR**.
+
+That last one is the spec-driven part, and it is the rule most often missed. If your implementation
+proves a spec wrong, **fix the spec** — do not work around it in code.
+
+---
+
 ## Guidelines you may and may not touch
 
 | Kind | Who edits it |
