@@ -174,6 +174,19 @@ on another. It does **not** mean self-contained. Every issue is *dependent* on t
 An issue that restates the spec in its own words is a second source of truth, and second sources of
 truth drift. Cite and quote instead.
 
+### How an issue is authored: INVEST
+
+Authoring is a gated step, not a note-taking one. A leaf issue is created by the
+[`create-issue` skill](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills) and it does
+not reach the board without the Spec Page and DoD fields filled, the binding SPEC lines quoted
+verbatim, and every INVEST letter satisfied — with `Independent` read as above. An issue that would
+need an assumption carries a **SPEC GAP** block and goes to the [Decision Log](Decision-Log) before
+it is built, never to the implementer's judgement.
+
+An unauthored issue is cheap to file and expensive to build: the cost of a missing Spec Page is paid
+by whoever picks the item up, at the point where they have to guess what the SPEC meant, and their
+guess ships.
+
 ### Configuration is backlog work
 
 Skills, CI workflows, security configuration, and git protection are **tickets on the board**, not
@@ -186,3 +199,66 @@ meaningful. Configuration created off-board is configuration nobody reviewed aga
 The board is ordered deliberately — **skills first**. The full order and its reasoning are in the
 [Decision Log](Decision-Log#build-order). The short version: build the tooling that makes the SPEC
 enforceable, decide the open questions, make the rules enforceable, *then* write the product.
+
+---
+
+## The dev cycle
+
+The board's **Status** field is a state machine, not a set of labels. An issue moves through it in
+one direction, and every transition has an owner and a gate.
+
+| Status | What is true while an issue sits here | Moved out by | Gate to leave |
+| --- | --- | --- | --- |
+| **Backlog** | Authored against the SPEC. Not scheduled. | Human | Spec Page and DoD filled, binding lines quoted, INVEST holds |
+| **Ready** | Scheduled, unclaimed, and buildable as written | Implementing agent | Nothing in it is still a SPEC gap |
+| **In progress** | Claimed. A branch exists. RIPER-5 is running. | Implementing agent | Plan approved and executed, tests green, SPEC fixed in the same PR if it was wrong |
+| **In review** | PR open, referencing the item, the wiki page, and the DoD criterion | Reviewer | Adversarial review passed — see below |
+| **Blocked** | A SPEC gap or an unmet dependency stops the work | Human | The gap is decided in the [Decision Log](Decision-Log) |
+| **Done** | Merged, and its acceptance criteria were *verified* rather than asserted | — | — |
+
+**Blocked is a real destination, not a failure to try harder.** An agent that hits a SPEC gap moves
+the item to Blocked and raises the gap; it does not stay In progress and decide the open question by
+writing code. The states exist so the board answers "what is true about this work right now" without
+anyone reading the diff — a board where Status means "roughly how the author felt last week" is a
+board nobody consults, and traceability decays into fields nobody trusts.
+
+### RIPER-5: how an agent executes an issue
+
+An agent implementing a board item works in **five declared modes** and never acts outside the
+mandate of the mode it is in. It states which mode it is entering.
+
+| Mode | Mandate | Forbidden in this mode |
+| --- | --- | --- |
+| **Research** | Read the SPEC pages the issue cites, the issue's own criteria, and the existing code | Proposing anything, or writing anything |
+| **Innovate** | Surface the options and their trade-offs against the SPEC | Choosing one, or writing code |
+| **Plan** | One numbered, file-by-file plan, each step traced to a SPEC line or an acceptance criterion | Writing code |
+| **Execute** | Implement the approved plan exactly, step by step | Any deviation, however small, and any unrequested improvement |
+| **Review** | Verify the result against the plan, the acceptance criteria, and every constraint page touched | Fixing what it finds — a fix is a new Plan and a new Execute |
+
+**Execute never starts without an approved Plan, and a deviation discovered mid-Execute stops the
+work and returns to Plan.** The failure mode this exists to prevent is the agent that reads three
+lines of a ticket and starts editing: it plans and codes in the same breath, so the plan is a
+post-hoc description of what it already wrote, and no human ever reviewed the decision while it was
+still a decision. Separating the modes makes the expensive step — choosing an approach — reviewable
+before it is expensive to undo.
+
+Research is not optional and not partial. Per the [loop](#spec-driven-workflow), step 1 happens
+before the first edit; RIPER-5 is how that step is made auditable rather than assumed.
+
+### Review is adversarial by default
+
+A reviewer's job is to try to **refute** the PR, not to confirm it. Three things are checked by
+inspection rather than by trusting the description:
+
+1. **Every acceptance criterion** on the issue — met in the diff, not claimed in the PR body. A
+   checked box with no code behind it is the defect.
+2. **The tests** — they assert the SPEC's *stated behavior*, and they fail if the behavior regresses.
+   A test that passes against both the specified and the unspecified behavior verifies nothing.
+3. **Every constraint page the change touches**, in the order
+   [Contributing](Contributing#before-you-write-code-read-the-constraints) lists them, plus the
+   [spec-driven loop's step 4](#spec-driven-workflow) — if code and wiki now disagree, the wiki was
+   fixed in this PR or the PR is not mergeable.
+
+An approving review is a claim that someone tried to break the change and could not. A review that
+only reads the PR description checks the author's summary, not the author's work — and the summary
+is written by the party with the least incentive to find the flaw.

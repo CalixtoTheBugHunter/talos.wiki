@@ -96,14 +96,28 @@ The repo ships **Claude Skills** in `.claude/skills/`, and they were built befor
 purpose — they encode the constraints on this page so an agent contributing to Talos already knows
 them, instead of being reminded in review.
 
+Two kinds sit in `.claude/skills/`. **Workflow skills** carry a change through the
+[dev cycle](Engineering-Standards#the-dev-cycle); **constraint skills** guard a specific hard
+constraint and are run by whichever workflow skill is active.
+
+The workflow skills, in the order a change meets them:
+
 | Skill | Fires on | What it enforces |
 | --- | --- | --- |
+| `create-issue` | authoring a backlog item | [INVEST](Engineering-Standards#how-an-issue-is-authored-invest) on every leaf, Spec Page and DoD on every item, binding lines quoted verbatim, a **SPEC GAP** block instead of an assumption |
+| `execute-issue` | implementing a board item | [RIPER-5](Engineering-Standards#riper-5-how-an-agent-executes-an-issue) — no Execute without an approved Plan — and the [Status](Engineering-Standards#the-dev-cycle) transitions |
+| `review-pr` | reviewing a PR | [Adversarial review](Engineering-Standards#review-is-adversarial-by-default) — refute the change, verify every acceptance criterion, the tests, and every constraint page touched |
+| `update-spec` | changing this wiki | That a SPEC change is a [decision](Decision-Log), that binding changes are appended there rather than rewritten, and the [may-and-may-not-touch](#guidelines-you-may-and-may-not-touch) split |
 | `spec-driven-change` | any Talos change | The four-step loop above — SPEC read first, board item linked, SPEC fixed in the same PR |
+
+The constraint skills, run by the workflow skill whose trigger the change matches:
+
+| Skill | Fires on | What it enforces |
+| --- | --- | --- |
 | `orchestration-boundary` | networking, adapters, MCP, credentials | The [one rule](Architecture-The-Orchestration-Boundary) — and that a feature needing a direct model call is out of scope |
 | `safeguards-review` | tiers, the gate, allowlists, approval UI | The [tier model](Safeguards-and-Autonomy#tiers), the never-allowlistable set, and no dark patterns on approval |
 | `agent-adapter` | adapter work | The six capabilities, and that no Talos core file may change |
 | `gates-check` | UI, memory, launch, token overhead | The eight [budgets](Vision-and-Principles#budgets-that-make-the-above-testable) and the [accessibility gate](Essential-Tools#accessibility) |
-| `board-sync` | board items | Spec Page and DoD on every item; INVEST on every leaf |
 
 These are skills for **developing Talos**. They are *not* the
 [Editable Talos Guidelines](Talos-Guidelines#editable-talos-guidelines) that ship inside the product
