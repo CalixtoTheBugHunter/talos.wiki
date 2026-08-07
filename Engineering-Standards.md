@@ -158,3 +158,31 @@ it. A code change that quietly contradicts the wiki is a defect even when it wor
 Every board item on the [project board](https://github.com/users/CalixtoTheBugHunter/projects/5)
 carries a **Spec Page** field and a **DoD** field for exactly this reason: an item that implements
 nothing in the spec, or advances no criterion, is an item that needs justifying before it is built.
+
+### Issues are never independent of the SPEC
+
+Leaf issues follow **INVEST**, and one letter needs stating explicitly because it is read wrong by
+default. **Independent means independent of *sibling issues*** — you can pick one up without waiting
+on another. It does **not** mean self-contained. Every issue is *dependent* on the SPEC:
+
+- It opens with the wiki pages it implements, and why each one binds it.
+- It quotes the binding lines **verbatim**, so nobody has to trust a paraphrase.
+- Its acceptance criteria trace to those lines rather than to someone's judgement.
+- Where the SPEC does not cover something, the issue carries a **SPEC GAP** block instead of an
+  assumption, and the gap is decided in the [Decision Log](Decision-Log) before the issue is built.
+
+An issue that restates the spec in its own words is a second source of truth, and second sources of
+truth drift. Cite and quote instead.
+
+### Configuration is backlog work
+
+Skills, CI workflows, security configuration, and git protection are **tickets on the board**, not
+setup done on the side. They are product surface: the spec-guard check *is* how
+[DoD #11](MVP-Definition-of-Done) is enforced, and branch protection *is* what makes a required check
+meaningful. Configuration created off-board is configuration nobody reviewed against the SPEC.
+
+### Build order
+
+The board is ordered deliberately — **skills first**. The full order and its reasoning are in the
+[Decision Log](Decision-Log#build-order). The short version: build the tooling that makes the SPEC
+enforceable, decide the open questions, make the rules enforceable, *then* write the product.

@@ -90,6 +90,30 @@ proves a spec wrong, **fix the spec** — do not work around it in code.
 
 ---
 
+## If you contribute with an AI agent: use the skills
+
+The repo ships **Claude Skills** in `.claude/skills/`, and they were built before the product on
+purpose — they encode the constraints on this page so an agent contributing to Talos already knows
+them, instead of being reminded in review.
+
+| Skill | Fires on | What it enforces |
+| --- | --- | --- |
+| `spec-driven-change` | any Talos change | The four-step loop above — SPEC read first, board item linked, SPEC fixed in the same PR |
+| `orchestration-boundary` | networking, adapters, MCP, credentials | The [one rule](Architecture-The-Orchestration-Boundary) — and that a feature needing a direct model call is out of scope |
+| `safeguards-review` | tiers, the gate, allowlists, approval UI | The [tier model](Safeguards-and-Autonomy#tiers), the never-allowlistable set, and no dark patterns on approval |
+| `agent-adapter` | adapter work | The six capabilities, and that no Talos core file may change |
+| `gates-check` | UI, memory, launch, token overhead | The eight [budgets](Vision-and-Principles#budgets-that-make-the-above-testable) and the [accessibility gate](Essential-Tools#accessibility) |
+| `board-sync` | board items | Spec Page and DoD on every item; INVEST on every leaf |
+
+These are skills for **developing Talos**. They are *not* the
+[Editable Talos Guidelines](Talos-Guidelines#editable-talos-guidelines) that ship inside the product
+for end users — different thing, different audience, different lifecycle.
+
+A skill that hits something the SPEC does not answer raises a **SPEC gap** for a human decision and
+the [Decision Log](Decision-Log). It does not guess, and neither should you.
+
+---
+
 ## Guidelines you may and may not touch
 
 | Kind | Who edits it |

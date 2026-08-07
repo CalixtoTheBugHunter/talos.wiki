@@ -40,6 +40,25 @@ row supersedes it, so the history of *why* remains readable.
 | 12 | Board structure? | GitHub Projects board with **spec-traceable fields**: Status, Release, Area, Sub-function, **Spec Page**, **DoD**, Priority, Estimate. Spec Page and DoD are what make spec-driven development auditable — an item implementing nothing in the spec needs justifying before it is built | 2026-08-07 |
 | 13 | Backlog granularity? | **Epics with native GitHub sub-issues**, so progress rolls up and the board shows real hierarchy. Leaf issues follow **INVEST** — independent, negotiable, valuable, estimable, small, testable — which also makes each one a unit of work an agent can take on alone | 2026-08-07 |
 | 14 | Where does the SPEC live? | This wiki, and it is the source of truth. A PR that changes described behavior updates the wiki in the **same PR**. See [the spec-driven workflow](Engineering-Standards#spec-driven-workflow) | 2026-08-07 |
+| 15 | Are issues independent of the SPEC? | **No — never.** In INVEST, "Independent" means independent of *sibling issues*, so an issue can be picked up without waiting on another. Every issue is *dependent* on the SPEC: it opens with the wiki pages it implements, quotes the binding lines verbatim, and states its DoD criterion. An issue that would need an assumption instead carries a **SPEC GAP** block, and the gap is decided here before the issue is built | 2026-08-07 |
+| 16 | Are CI, security, git, and skills config part of the backlog? | **Yes — as prioritized tickets, not as work done outside the board.** Repo configuration is product surface: the spec-guard check *is* how [DoD #11](MVP-Definition-of-Done) is enforced, and branch protection *is* what makes a required check meaningful. Configuration created off-board is configuration nobody reviewed against the SPEC | 2026-08-07 |
+| 17 | What is built first? | **The Claude Skills.** Talos is a SPEC-driven project, so the first deliverable is the tooling that makes the SPEC enforceable by the agents doing the building — then SPEC governance (decide the open questions), then git protection and CI (make the rules enforceable), then the product. Building skills first means every later issue is implemented by an agent that already knows the constraints, instead of one reminded in review. See the [board](https://github.com/users/CalixtoTheBugHunter/projects/5) order | 2026-08-07 |
+
+---
+
+## Build order
+
+Decision 17 in full. The board is ordered this way deliberately, and the ordering is itself part of
+the SPEC.
+
+| | Phase | Why here |
+| --- | --- | --- |
+| 1 | **Claude Skills** | The skills encode the constraints. Everything built after them is built by an agent that already knows the orchestration boundary, the tier model, and the budgets. |
+| 2 | **SPEC governance** | The open questions below are decided *before* the code that depends on them, so no implementation starts on an assumption. |
+| 3 | **Git configuration** | Branch protection is what makes a required check meaningful. Without it, a check is a suggestion. |
+| 4 | **CI + security** | spec-guard, the gates, secret scanning. The enforcement exists before the code it governs. |
+| 5 | **Product** | Foundation → Project Library → adapter → pipeline → Safeguards → console → sub-functions → Monitor → a11y → release. |
+| 6 | **Post-MVP** | Advisor and Self-improver, enabled by structure the MVP already built. |
 
 ---
 
