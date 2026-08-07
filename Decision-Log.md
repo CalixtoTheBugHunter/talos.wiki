@@ -34,6 +34,24 @@ row supersedes it, so the history of *why* remains readable.
 
 ---
 
+## Design decisions
+
+| # | Question | Decision | Date |
+| --- | --- | --- | --- |
+| 19 | Does Talos have a design system of its own? | **No — the platform is the design system.** Talos adopts Apple's semantic colors, macOS text styles, SF Symbols, standard spacing metrics, and system animation defaults, and defines no palette, type scale, spacing grid, motion curve, or icon set. A design language is a promise to hold contrast in two appearance modes, at two contrast settings, at every text size, against a material that samples what is behind it — Apple maintains that promise across OS releases and a second one here would be the first to fall behind. See [Design System: Foundations](Design-System-Foundations#the-platform-is-the-design-system) | 2026-08-07 |
+| 20 | How does Talos get Liquid Glass? | **By inheriting it, never by applying it.** Standard SwiftUI components, window chrome, toolbars, sheets, sidebars, and controls only — no glass-effect modifier on a Talos view, no glass-effect container of Talos's own, no custom material or blur. Hand-placed glass layered on itself is the cheapest way to lose the [120 fps ProMotion budget](Vision-and-Principles#budgets-that-make-the-above-testable), and inherited glass degrades to solid surfaces under Reduce Transparency with nobody writing that path. See [Foundations](Design-System-Foundations#liquid-glass-is-inherited-never-applied) | 2026-08-07 |
+| 21 | How is "text-size editing" met, given macOS has no Dynamic Type? | **Talos ships its own control** — View menu plus `⌘+` / `⌘-` / `⌘0`, 100%–200% in six steps, persisted across launches, with no fixed point sizes anywhere and every surface holding layout at 200%. macOS's own app-text-size setting does not reach all app text, so a gate resting on it could not be demonstrated — and a gate nobody can demonstrate is an opinion at review time. See [Foundations: Accessibility](Foundations-Accessibility#text-size) | 2026-08-07 |
+| 22 | Which keys do what, given the ban on approve-by-Enter? | **A binding shortcut map in the SPEC**, with `↩` left unbound on irreversible and outward-facing approvals on every surface. A prohibition on one key is not a keyboard specification: without a positive map, one surface binds `↩` at write tier and the next binds nothing, and neither contradicts the ban. See [the shortcut map](Foundations-Interaction-and-Keyboard#the-shortcut-map) | 2026-08-07 |
+| 23 | What voice does Talos write in? | **Plain operator, and never the first person.** Talos states what happened and what is true now; the agent's words always carry the agent's name. Voice is a boundary concern rather than a style one — a Talos that says "I" teaches exactly the [misreading](Architecture-The-Orchestration-Boundary#the-common-misreading) the architecture page exists to correct. See [Foundations: Content & Voice](Foundations-Content-and-Voice#talos-never-says-i) | 2026-08-07 |
+| 24 | What does v1.0 commit to on localization? | **English only, every user-facing string externalized from day one** in a String Catalog, layouts tolerating +40% string growth, RTL deferred but not precluded. Retrofitting externalization touches every view; adding a language is a content job. The translation system is a [Root Talos Guideline](Talos-Guidelines#root-talos-guidelines), so it is compiled in and no session, user, or agent edits it. See [localization](Foundations-Content-and-Voice#localization) | 2026-08-07 |
+
+Decisions 19–24 are [Root Talos Guidelines](Talos-Guidelines#root-talos-guidelines) — rank 1 of
+the [authority order](Talos-Guidelines#authority-order), where the AI-editable column reads
+`❌ Never`. [Self-improver](Sub-function-Self-improver) may propose changes to Editable Talos
+Guidelines and Project Library content; it may never touch these.
+
+---
+
 ## Process decisions
 
 | # | Question | Decision | Date |
@@ -75,3 +93,5 @@ deliberately rather than by whoever writes the code first.
 | Action-type taxonomy for allowlists | Allowlists are per project, per action type — so the exact set of action types is a public contract users configure against, and renaming one later breaks their config | Safeguards allowlist store |
 | Board write conflicts | Talos and a human can move the same item. Last-write-wins, detect-and-ask, or Talos re-reads before every write? | Board connector |
 | Session log format drift | Cost tracking parses Claude Code's own logs. What happens when a CLI update changes that format — fail loudly, or degrade to token-less sessions? | Monitor Screen |
+| Enforcing the no-values rule in CI | [Decision 19](#design-decisions) makes a hex literal and a fixed point size defects, and [Foundations: Accessibility](Foundations-Accessibility#how-the-gate-is-checked) assigns both to the `lint` stage. But `lint` is SwiftLint plus SwiftFormat today, so this needs custom rules somebody writes — or it is review-only and the rule is an honor system | The a11y and lint CI stages |
+| Window and navigation structure | Foundations settles how surfaces behave, not how many windows there are. One window with a sidebar, a window per project, or a document-style model? The answer changes what `⌘⌥→` moves between and what a notification reopens | Session Console, app shell |

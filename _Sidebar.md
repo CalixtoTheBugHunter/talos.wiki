@@ -20,6 +20,13 @@
 - [Session Console](Session-Console)
 - [Essential Tools](Essential-Tools)
 
+**Design System**
+- [Foundations](Design-System-Foundations)
+- [Accessibility](Foundations-Accessibility)
+- [Interaction & Keyboard](Foundations-Interaction-and-Keyboard)
+- [Content & Voice](Foundations-Content-and-Voice)
+- [States & Feedback](Foundations-States-and-Feedback)
+
 **Delivery**
 - [MVP Definition of Done](MVP-Definition-of-Done)
 - [Roadmap: Post-MVP](Roadmap-Post-MVP)
