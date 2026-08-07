@@ -2,17 +2,16 @@
 
 This is the **most important architectural rule in Talos**. Everything else follows from it.
 
-> ## Talos never talks to a model API. Talos never implements an agent loop.
+> ## Talos is a bridge between user and AI Models for agentic software development.
 
 The connected AI agents perform every MCP and CLI action. Talos orchestrates that work and acts
 as the bridge between the user and the agents.
 
 ---
 
-## How a message actually flows
+## How a message actually flows into Talos workflow
 
-The rule above is stated as a negative, so here is the positive version — the happy path, end to
-end:
+Here is the happy path, end to end:
 
 ```
 1. You type a natural-language message in the Session Console.
