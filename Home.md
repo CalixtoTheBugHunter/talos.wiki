@@ -9,8 +9,7 @@ language.
 Talos is the bridge between the user and their AI agents. It is open source, free, and
 community maintained.
 
-> **The one rule that defines everything else:** Talos never talks to a model API and never
-> implements an agent loop. Your connected agents perform every MCP and CLI action. Talos
+> **The one rule that defines everything else:** Talos is a bridge between user and AI Models for agentic software development. Your connected agents perform every MCP and CLI action. Talos
 > orchestrates that work. See [Architecture: The Orchestration Boundary](Architecture-The-Orchestration-Boundary).
 
 ---
