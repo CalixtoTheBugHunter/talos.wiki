@@ -124,6 +124,22 @@ Each supported agent is a **thin adapter** declaring:
 
 **Adding an agent means writing one adapter, never touching Talos core.**
 
+### Only the adapter layer spawns a process
+
+Talos runs [unsandboxed](Technology-and-Distribution#why-unsandboxed-is-safe-here) so that it can
+spawn agent CLIs, so the question is never *whether* Talos spawns a process — it is *where*.
+
+**Only the agent adapter layer may spawn a subprocess. No other part of Talos may.** Spawning is an
+adapter capability ("how to launch it", above), and confining it to one place is what keeps
+[MVP DoD](MVP-Definition-of-Done) item 11 checkable by the compiler rather than remembered by a
+reviewer.
+
+Two rules follow, and both are testable:
+
+- A spawn anywhere outside the adapter layer is a **defect**, whatever it is for.
+- Whatever spawns must be able to kill: the user can
+  [stop any running session immediately, and stop means the process is killed](Safeguards-and-Autonomy#rules).
+
 | Agent | Status |
 | --- | --- |
 | Claude Code | First-class adapter at MVP |
