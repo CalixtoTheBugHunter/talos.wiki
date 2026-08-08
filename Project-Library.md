@@ -59,7 +59,7 @@ for the adapter model and supported agents.
 
 ## Spec Drive
 
-The directory that holds the **source of truth** for the project.
+The **source of truth** for the project, held in a third-party system Talos connects to.
 
 **Every project MUST have one** to do SPEC-driven development. Changes follow the business needs
 recorded there, and the specs are kept up to date as work happens.
@@ -69,7 +69,38 @@ scale the application toward them**.
 
 Talos may edit the specs when the user decides it should.
 
-**Examples:** Confluence, GitHub Wikis.
+**GitHub Wikis at MVP**, behind a provider interface so Confluence and other tools are added
+without touching Talos core — the same shape as the [Board](#board) mapping. A Spec Drive
+lives where the team already writes its specs, and a Talos-only spec location would be a second
+source of truth that nobody outside Talos maintains.
+
+### When a project has no Spec Drive
+
+**Talos adds the project anyway and records the absence as a declared state.** `spec.yaml` carries
+an explicit *absent* value rather than an empty or missing key, so every part of Talos reads the
+same answer to "where is the spec" and none of them has to infer it from silence. Refusing the
+project would put a [blocking wall](Essential-Tools#starting-guide) on the first thing a user does,
+and a first project usually has no Spec Drive yet.
+
+Talos then **offers to create one, and never creates it silently.** Creating a Spec Drive writes to
+a third-party system, so it is
+[irreversible / outward-facing](Safeguards-and-Autonomy#tiers): it requires in-the-moment approval
+and is never allowlistable. **Declining is a normal outcome** — the offer does not repeat as a
+modal, the project stays fully usable, and the offer stays reachable from the project's
+configuration. An onboarding step that scaffolds a remote wiki on the user's behalf spends their
+namespace on a decision they were never shown.
+
+[Assistant](Sub-function-Assistant) and [Automator](Sub-function-Automator) both still run, and
+neither is disabled for the absence. **Every answer and every proposed change produced without spec
+context is marked as such** — the labeling rule is
+[missing context is labeled where the output is read](Foundations-States-and-Feedback#missing-context-is-labeled-where-the-output-is-read).
+Blocking Automator instead would gate the [DoD](MVP-Definition-of-Done#checklist) item 5 path on a
+condition the user may never resolve, and a sub-function that refuses to run reads as broken rather
+than as unconfigured.
+
+A project in this state still satisfies [DoD](MVP-Definition-of-Done#checklist) item 2 — all five
+parts are present, and the Spec Drive part declares absence. The MUST above states what a project
+needs in order to be driven well; it is not a condition Talos checks before opening one.
 
 ---
 

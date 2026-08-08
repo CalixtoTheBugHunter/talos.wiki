@@ -24,6 +24,11 @@ Talos **v1.0 ships** when all of the following are true.
 
 ## Notes on the harder criteria
 
+**#2 — "all five parts"** counts a [Spec Drive declared absent](Project-Library#when-a-project-has-no-spec-drive)
+as present. The part exists and holds an explicit value; a project whose spec location is genuinely
+unknown to Talos is the failure this criterion catches, and a project that honestly records having
+none is not.
+
 **#5 — "a denial handled cleanly"** is the real test, not the happy path. Anyone can build an
 automator that works when you say yes. The requirement is that saying *no* leaves the agent
 informed, the session alive, and nothing half-applied.

@@ -134,6 +134,24 @@ cost is "an **estimate**, always labeled as such in the UI".
 
 ---
 
+## Missing context is labeled where the output is read
+
+Talos assembles context from the [Project Library](Project-Library), and a part of it can be
+legitimately absent — a project with
+[no Spec Drive](Project-Library#when-a-project-has-no-spec-drive) is the case the SPEC decides
+explicitly. **Output produced without a declared context part says so, on the output itself**, and
+the label names the part that was missing rather than describing the answer as degraded in general.
+
+A project-level banner does not carry this. It is read once, on a screen the user leaves, and by the
+second session it is furniture — while the answer that is actually missing an input looks exactly
+like one that is not. The user cannot weigh an answer whose absent input is invisible, and
+presenting it as complete is [deceptive design](Vision-and-Principles#talos-is-not-a-place-for-deceptive-design):
+"Talos never induces users into errors." This is [honest progress](#honest-progress) applied to
+content rather than to time — the same rule that forbids a measured-looking number Talos never
+measured.
+
+---
+
 ## What each state answers to
 
 | State | Answers to |
