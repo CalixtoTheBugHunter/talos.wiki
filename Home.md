@@ -40,7 +40,7 @@ thing that makes a project usable by AI agents. It has five parts: **AI Agent**,
 - **Just want to see how a message flows?** → [How a message actually flows](Architecture-The-Orchestration-Boundary#how-a-message-actually-flows-into-talos-workflow)
 - **Setting up a project?** → [Project Library](Project-Library)
 - **Worried about what Talos can do on its own?** → [Safeguards & Autonomy](Safeguards-and-Autonomy)
-- **Building a Talos surface?** → [Design System: Foundations](Design-System-Foundations)
+- **Building a Talos surface?** → [Design System: Foundations](Design-System)
 - **Want to contribute?** → [Contributing](Contributing) and [Engineering Standards](Engineering-Standards)
 
 ---

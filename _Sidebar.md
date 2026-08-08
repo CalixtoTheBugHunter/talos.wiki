@@ -21,7 +21,7 @@
 - [Essential Tools](Essential-Tools)
 
 **Design System**
-- [Foundations](Design-System-Foundations)
+- [Foundations](Design-System)
 - [Accessibility](Foundations-Accessibility)
 - [Interaction & Keyboard](Foundations-Interaction-and-Keyboard)
 - [Content & Voice](Foundations-Content-and-Voice)

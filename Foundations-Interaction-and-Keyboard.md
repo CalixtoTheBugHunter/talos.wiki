@@ -11,7 +11,7 @@ actions", and the [accessibility gate](Essential-Tools#accessibility) requires "
 A prohibition on one key is not a keyboard specification. A rule that says only what may not happen
 gets satisfied differently on every surface: one view binds `↩` to approve at write tier, the next
 binds nothing, and neither contradicts the ban. This page is the positive specification the ban
-sits inside — one of the four [foundations](Design-System-Foundations#the-four-foundations).
+sits inside — one of the four [foundations](Design-System#the-four-foundations).
 
 ---
 

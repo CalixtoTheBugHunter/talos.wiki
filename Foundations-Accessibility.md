@@ -14,7 +14,7 @@ wins.
 ## Most of the gate is inherited
 
 Talos "defines no design language of its own" and adopts the platform's
-([the platform is the design system](Design-System-Foundations#the-platform-is-the-design-system)),
+([the platform is the design system](Design-System#the-platform-is-the-design-system)),
 which settles most of this gate before a line of Talos code runs. Dark and Light mode, and contrast
 meeting "**WCAG 2.2 AA** in both modes", arrive with Apple's semantic colors. Talos meets them by
 using those colors and by never introducing a value the system does not vouch for.
@@ -82,7 +82,7 @@ surfaces". It adds its own emphasis — Liquid Glass is "the visual identity of 
 still be fully usable with that identity switched off".
 
 Talos never reaches for a glass effect by hand — glass is
-[inherited, never applied](Design-System-Foundations#liquid-glass-is-inherited-never-applied) — so
+[inherited, never applied](Design-System#liquid-glass-is-inherited-never-applied) — so
 the degradation is the system's work, and Talos's obligation is narrower and testable.
 
 > **No information in Talos is carried by the material, by motion, or by color alone.**
