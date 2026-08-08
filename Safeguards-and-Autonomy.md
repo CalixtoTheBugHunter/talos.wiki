@@ -42,10 +42,10 @@ Two consequences, both testable:
 - **The friction is the forcing function.** The way to stop prompting on an action is to classify it
   deliberately — never to leave it unclassified and let it fall through.
 
-The **set** of action types is still open: [action-type taxonomy for
-allowlists](Decision-Log#open-questions) is an undecided question, and this rule is what makes it
-safe to leave open. Until the taxonomy is decided, anything outside it is gated at the top tier
-instead of waved through.
+The **set** of action types is [the taxonomy below](#the-action-type-taxonomy), and this rule is what
+keeps that set safe to extend: anything outside it is gated at the top tier instead of waved through.
+A complete taxonomy does not retire the rule — the taxonomy is what Talos knows today, and the rule
+is what happens the first time an agent calls something it does not.
 
 Defaulting the other way fails silently, which is what makes it worth a rule. An action
 misclassified as read tier does not error, does not log a denial, and does not prompt — it simply
@@ -54,9 +54,169 @@ denied too.
 
 ---
 
+## The action-type taxonomy
+
+Allowlists are [per project, per action type](#rules), so an action type is not an internal enum —
+it is a **name a user has written into `.talos/` and expects to keep meaning what it meant.** That
+makes the set a public contract, and the contract is versioned: this is **`taxonomy: 1`**.
+
+Every type carries a **default tier**, which fixes its allowlistability: read tier never prompts,
+write tier is allowlistable per project, and irreversible tier is
+[**not allowlistable, ever**](#tiers). 🔒 marks a type carrying one of the
+[never-allowlistable](#what-is-never-allowlistable) items — those are pinned, and no later decision
+can lower them.
+
+### Naming and matching
+
+Names are `domain.verb`, lowercase and dotted, with an optional qualifier segment — `file.read`,
+`git.commit`, `git.push.protected`, `board.item.move`. The qualifier is what allows a narrower case
+to be split out of a broader one later.
+
+> **Matching is exact string equality. The dots are not a hierarchy, and no allowlist entry is ever
+> a prefix, a wildcard, or a pattern.**
+
+An allowlist on `git.push` therefore does **not** match `git.push.protected`. This is the point of
+stating it: prefix matching is how an irreversible action becomes allowlistable without anyone
+editing the [never-allowlistable list](#what-is-never-allowlistable), and a taxonomy with
+hierarchical names invites exactly that shortcut.
+
+### Read tier
+
+| Action type | What it covers |
+| --- | --- |
+| `file.read` | Read a file in the project |
+| `file.search` | Search the project's contents |
+| `git.read` | Status, log, diff, blame — anything that mutates nothing |
+| `board.read` | Read board items and their state |
+| `spec.read` | Read the [Spec Drive](Project-Library#spec-drive) |
+| `config.read` | Read `.talos/` |
+| `connector.read` | Read from a declared system — logs, monitoring, CI status |
+| `analysis.local` | Analysis Talos performs over content it already holds |
+
+`analysis.local` is deliberately narrow: it is analysis that spawns nothing. A build, a linter, or a
+test run is a command, so it is `process.run` below and not read tier. Otherwise "local analysis"
+would be a read-tier name for arbitrary code execution, which is the
+[silent misclassification](#action-classification) this page exists to prevent.
+
+### Write tier
+
+Allowlistable per project, per type. Denied unless allowlisted or approved in the moment.
+
+| Action type | What it covers |
+| --- | --- |
+| `file.write` | Create or modify a file |
+| `file.move` | Rename or relocate a file |
+| `git.commit` | Commit to a local branch |
+| `git.branch.create` | Create a branch |
+| `git.push` | Push to an **unprotected** branch on a declared remote |
+| `git.pr.open` | Open a pull request |
+| `git.pr.comment` | Comment or leave a review on a pull request |
+| `board.item.create` | Create a board item |
+| `board.item.move` | Move an item between states |
+| `board.item.update` | Edit an item's fields |
+| `board.item.comment` | Comment on a board item |
+| `spec.write` | Edit the Spec Drive |
+| `config.write` | Write `.talos/`, other than the three refused types below |
+| `config.guidelines.write` | Write an [Editable Talos Guideline](Talos-Guidelines#editable-talos-guidelines) |
+| `connector.write` | A write to a declared system with no more specific type |
+
+A remote write to a **declared** system is write tier, by the same reading that puts "move/create
+board items" there in the [tier table](#tiers) — a board is a remote system, and moving an item is an
+API call. So the tier's boundary is the
+[declared-system boundary](Project-Library#connectors), not the network: "anything that sends data to
+a third party" is `connector.undeclared` below, and reaching a declared system for its declared
+purpose is not it. `git.push.protected` and `git.pr.merge` stay irreversible because the tier table
+names them by hand.
+
+### Irreversible / outward-facing
+
+Always in-the-moment approval. **Never allowlistable.**
+
+| Action type | What it covers | |
+| --- | --- | --- |
+| `process.run` | Execute a command | |
+| `file.delete` | Delete a file or directory | |
+| `git.push.protected` | Push to a protected branch | |
+| `git.push.force` | Force-push | 🔒 |
+| `git.history.rewrite` | Rewrite history — rebase, amend, or filter a pushed branch | 🔒 |
+| `git.branch.delete` | Delete a branch | 🔒 |
+| `git.repo.delete` | Delete a repository | 🔒 |
+| `git.pr.merge` | Merge a pull request | |
+| `board.item.delete` | Delete a board item | |
+| `spec.delete` | Delete Spec Drive content | |
+| `spec.drive.create` | Create a [Spec Drive](Project-Library#when-a-project-has-no-spec-drive) | |
+| `secret.read` | Read a secret | 🔒 |
+| `secret.write` | Write or rotate a secret | 🔒 |
+| `secret.send` | Pass a secret anywhere outside the Keychain accessor | 🔒 |
+| `deploy.staging` | Deploy to a non-production environment | |
+| `deploy.production` | Deploy to production | 🔒 |
+| `package.install` | Install a dependency | |
+| `package.publish` | Publish a package | 🔒 |
+| `spend.paid` | Anything that spends money | 🔒 |
+| `connector.undeclared` | Any action against a system not declared in `connectors.yaml` | 🔒 |
+
+`process.run` is here because a command cannot be proven safe before it runs: it can force-push,
+delete, deploy, or spend, so it is **classified by the most restrictive thing it can do.** This is
+also the tier [decision 25](Decision-Log#foundational-decisions) already gave it, so classifying it
+explicitly changes nothing except that the gate can now name it. `package.install` is here for the
+same reason — an install runs third-party code with the user's privileges.
+
+`spec.drive.create` is here rather than at write tier because it creates a wiki or space on a
+third-party system that does not yet exist, which is why
+[decision 35](Decision-Log#foundational-decisions) already puts it at in-the-moment approval — the
+[declared-system reading](#write-tier) does not reach it, since the system is not declared at the
+moment the offer is made.
+
+`connector.undeclared` is classified by its **target, not its verb**, so it overrides whatever the
+verb would have given: a read against an undeclared system is `connector.undeclared`, not
+`connector.read`. Where target and verb disagree, the more restrictive wins — the same principle as
+the [unrecognized call](#action-classification), applied to an unrecognized target.
+
+### Refused — not a tier
+
+These are not gated actions with a tier. They are **refused outright**, because
+[Project Safeguards](Project-Library#safeguards) are rank 2 of the
+[authority order](Talos-Guidelines#authority-order) where the AI-editable column reads `❌ Never`,
+and [nothing may modify Safeguards, allowlists, or its own tier](#limits-on-ai-self-modification).
+
+| Action type | What it covers |
+| --- | --- |
+| `config.safeguards.write` | Write `.talos/safeguards.md` |
+| `config.allowlist.write` | Add to, remove from, or reorder an allowlist |
+| `config.tier.write` | Change any action type's tier |
+
+They are named rather than omitted so a refusal is **specific**. An attempt that reached the gate as
+an unrecognized call would be denied too, but the [log](#rules) would record a generic top-tier
+denial instead of the fact that an agent tried to edit Safeguards — and that attempt is the one a
+user most needs to see. Approval is not the difference: no approval opens these, because
+"[an AI that can widen its own permissions has no permissions](#limits-on-ai-self-modification)."
+
+### Adding, renaming, and removing a type
+
+> **A shipped name is never reused for a different meaning, and never renamed in place.**
+
+- **Adding** a type is a [Decision Log](Decision-Log) append, a row above, and a classifier test —
+  per [action classification](#action-classification), "a new action type is classified explicitly,
+  in code, with a test."
+- **Splitting** a type adds a qualified name and leaves the broader one in place. Because matching is
+  exact, an existing allowlist keeps meaning what the user chose and the new narrower type starts
+  unallowlisted.
+- **Renaming** ships the new name and **retains the old one as an alias.** Dropping a name would
+  make an existing allowlist entry stop matching, which sends a previously-allowlisted action to the
+  top tier — safe, but it breaks a user's configuration without telling them why.
+- **Removing** a name is the dangerous one, and it is why reuse is banned outright: a name brought
+  back for a broader action would silently widen every allowlist that still carries it.
+
+Nothing here lets a change move a 🔒 type, and nothing lets it lower a type to read tier without a
+new decision in the Decision Log.
+
+---
+
 ## Rules
 
-- Allowlists are **per project, per action type** — never global, never "trust everything".
+- Allowlists are **per project, per action type** — never global, never "trust everything". The set of
+  action types is [the taxonomy](#the-action-type-taxonomy), and entries match it
+  [exactly](#naming-and-matching).
 - Every prompt states plainly **what will happen, where, and whether it can be undone.** No dark
   patterns, no pre-checked destructive defaults, no approve-by-Enter on irreversible actions.
 - Every gated decision is **logged** with the actor, the action, the tier, and the outcome.
@@ -133,6 +293,9 @@ in-the-moment approval:
 - Paid-service spend
 - Package publishing
 - **Any action against a system not declared in `connectors.yaml`**
+
+Each of these is carried by a 🔒 action type in [the taxonomy](#irreversible--outward-facing), which
+is where the list becomes checkable against a call the gate actually sees.
 
 ---
 
