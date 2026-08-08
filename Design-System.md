@@ -1,4 +1,4 @@
-# Design System: Foundations
+# Design System
 
 Foundations are the decisions every Talos surface inherits, so that no surface decides them twice.
 
