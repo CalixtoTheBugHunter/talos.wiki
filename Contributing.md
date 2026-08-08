@@ -104,7 +104,7 @@ The workflow skills, in the order a change meets them:
 
 | Skill | Fires on | What it enforces |
 | --- | --- | --- |
-| `create-issue` | authoring a backlog item | [INVEST](Engineering-Standards#how-an-issue-is-authored-invest) on every leaf, Spec Page and DoD on every item, binding lines quoted verbatim, a **SPEC GAP** block instead of an assumption |
+| `create-issue` | authoring, filing, or rewriting a backlog item, and closing one | [INVEST](Engineering-Standards#how-an-issue-is-authored-invest) on every leaf, the [full field set](Engineering-Standards#the-boards-field-set) on every item, binding lines quoted verbatim, a **SPEC GAP** block instead of an assumption — and [closing an item criterion by criterion](Engineering-Standards#closing-an-item-is-the-authoring-gate-run-backwards) |
 | `execute-issue` | implementing a board item | [RIPER-5](Engineering-Standards#riper-5-how-an-agent-executes-an-issue) — no Execute without an approved Plan — and the [Status](Engineering-Standards#the-dev-cycle) transitions |
 | `review-pr` | reviewing a PR | [Adversarial review](Engineering-Standards#review-is-adversarial-by-default) — refute the change, verify every acceptance criterion, the tests, and every constraint page touched |
 | `update-spec` | changing this wiki | That a SPEC change is a [decision](Decision-Log), that binding changes are appended there rather than rewritten, and the [may-and-may-not-touch](#guidelines-you-may-and-may-not-touch) split |

@@ -203,6 +203,64 @@ An unauthored issue is cheap to file and expensive to build: the cost of a missi
 by whoever picks the item up, at the point where they have to guess what the SPEC meant, and their
 guess ships.
 
+### The gate fires at creation
+
+**Filing the issue and placing it on the board with every field set is one act, and the gate fires
+on it.** There is no legal intermediate state where a Talos issue exists unauthored — not a draft
+in the repository, not a board item with blank fields, not a placeholder to be filled in later.
+
+Splitting the act is how the gate gets bypassed without anyone deciding to bypass it. An issue
+filed now and added to the board tomorrow was authored by whoever added it, working from a title,
+and the Spec Page they invent then is the guess this section exists to prevent. The gate is cheap
+while the author still has the SPEC page open, and expensive at every later moment.
+
+### The board's field set
+
+Every item on the [project board](https://github.com/users/CalixtoTheBugHunter/projects/5) carries
+these fields. **Status**, **Spec Page**, and **DoD** are the load-bearing three — the first is the
+[dev cycle](#the-dev-cycle), and the other two are what make spec-driven development auditable.
+
+| Field | Values | Required on |
+| --- | --- | --- |
+| **Status** | Backlog · Ready · In progress · In review · Blocked · Done | Every item |
+| **Priority** | P0 blocks MVP · P1 needed for MVP · P2 nice to have | Every item |
+| **Release** | 1.0.0-alpha · 1.0.0 · Post-MVP | Every item |
+| **Area** | The twelve areas the [commit scopes](#conventional-commits) map to | Every item |
+| **Spec Page** | The wiki pages the item implements | Every item |
+| **DoD** | The [MVP DoD](MVP-Definition-of-Done) criteria advanced, or a stated justification for none | Every item |
+| **Sub-function** | Assistant · Automator · Advisor · Self-improver · Shared | Items scoped to one |
+| **Size** | XS · S · M · L · XL — the INVEST `small` letter, made reviewable | Leaf issues |
+| **Estimate** | **Whole days**, and a leaf over 3 is not small enough to be a leaf | Leaf issues |
+
+**Size and Estimate are the `small` letter of [INVEST](#issues-are-never-independent-of-the-spec),
+which is otherwise unmeasurable.** They stay blank on an epic, whose size is its sub-issues. A leaf
+estimated above three days is the signal to split it rather than a number to record: `small` with
+no ceiling is taste, and a letter enforced by taste is enforced differently by every author.
+
+Labels mirror the fields rather than adding to them — `type:` for the kind of work, `P0`/`P1`/`P2`,
+`area:`, `fn:`, and `release:` — because a label is what GitHub search and the issue list filter on
+while a board field is not. **A label that disagrees with its field is a defect in the item**, and
+the duplication is only safe while something checks it. Every item also carries the
+[milestone](#releases) for its release.
+
+### Epics are authored too, against a different list
+
+An epic exists to group sub-issues, so [INVEST](#issues-are-never-independent-of-the-spec) does not
+apply to it — a letter like `small` is meaningless on a container, and an epic's independence is a
+property of its leaves. What does apply is the part that has nothing to do with size:
+
+- **A Spec Page**, always. An epic implementing no part of the SPEC is a folder, not a board item.
+- **A DoD criterion**, or the same stated justification a leaf owes when it advances none.
+- **Sub-issues linked as GitHub sub-issues**, so progress rolls up rather than being narrated.
+- **A goal, and the condition under which the epic is done** — not the union of its leaves'
+  criteria, because an epic that is only its leaves needed no epic.
+- **No Size and no Estimate.** An epic's size is its sub-issues, and a number here competes with
+  them.
+
+An epic with no Spec Page is where traceability breaks quietly rather than loudly: its leaves each
+cite the SPEC, the roll-up looks complete, and nothing records what the group as a whole was for —
+so the first person to ask whether the epic is still worth finishing has nothing to read.
+
 ### Configuration is backlog work
 
 Skills, CI workflows, security configuration, and git protection are **tickets on the board**, not
@@ -237,6 +295,27 @@ the item to Blocked and raises the gap; it does not stay In progress and decide 
 writing code. The states exist so the board answers "what is true about this work right now" without
 anyone reading the diff — a board where Status means "roughly how the author felt last week" is a
 board nobody consults, and traceability decays into fields nobody trusts.
+
+### Closing an item is the authoring gate run backwards
+
+**An item reaches Done criterion by criterion, and the
+[`create-issue` skill](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills) closes it
+against the list it wrote.** Each acceptance criterion is named, and against each one either the
+evidence that met it or the reason it no longer applies. A criterion that cannot be evidenced is
+not met, and an item with an unmet criterion does not close — it goes back, or the criterion is
+struck with a reason recorded on the item.
+
+This is the same skill that authored the criteria, deliberately so: the author is the only party
+who knows what each criterion was *for*, and a criterion whose point has been forgotten is met by
+whatever the diff happens to do. It does not replace the
+[adversarial review](#review-is-adversarial-by-default) — that is a reviewer refuting a PR against
+the diff, and this is an author confirming an item against its own list. An item can pass review
+and still have a criterion nobody checked, because review reads the change and this reads the
+ticket.
+
+"Done" asserted in a closing comment is the failure mode. It is indistinguishable from "Done"
+verified, it is written by the party least motivated to find the gap, and it is the point where a
+board stops being a record of what the SPEC asked for and becomes a record of what people said.
 
 ### RIPER-5: how an agent executes an issue
 
