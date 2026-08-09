@@ -204,3 +204,11 @@ Shared guidelines for safeguards. May also live in Confluence or GitHub Wikis, b
 Safeguards are the **highest-authority project-level document**. They are
 **never editable by AI** — see [authority order](Talos-Guidelines#authority-order) and
 [limits on AI self-modification](Safeguards-and-Autonomy#limits-on-ai-self-modification).
+
+`safeguards.md` also declares the project's **context priority order** — the order in which
+assembled context is dropped when it exceeds a sub-function's
+[token ceiling](Talos-Guidelines#editable-talos-guidelines). It is declared here rather than in the
+guideline file whose ceiling it serves, because a sub-function that could re-rank what it keeps could
+hold its own context while dropping the project's. The rule, the pinned parts, and the compiled-in
+default are specified in
+[when assembled context exceeds the ceiling](Talos-Guidelines#when-assembled-context-exceeds-the-ceiling).
