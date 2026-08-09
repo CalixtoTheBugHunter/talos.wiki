@@ -129,6 +129,66 @@ Talos moves, creates, and handles board items according to the needs of each ses
 provider-specific assumptions leak into Talos core**. Swapping Jira for GitHub Projects is a
 config change, not a code change.
 
+### When a human and Talos move the same item
+
+A board is shared, so the state Talos read is not necessarily the state it is about to write over.
+
+> **Talos detects a diverged item and asks. It never overwrites a change it did not read.**
+
+Talos holds two values, and the pair is what makes a conflict nameable:
+
+| | Where it comes from |
+| --- | --- |
+| **Expected** | The board state read when the session's [context was assembled](Architecture-The-Orchestration-Boundary#the-shared-session-model) — what Talos believes it is changing *from* |
+| **Actual** | A `board.read` performed immediately before the write — what is really there now |
+
+**Writes that change existing state re-read first; `board.item.create` does not.** A move or a field
+update is changing something a human may have touched, and a new item has no prior state to diverge
+from and nothing to overwrite. The expected value cannot supply the actual on its own: it is minutes
+or hours old by the time the write happens, so alone it detects nothing. A background check is not
+the alternative — [nothing polls](Foundations-States-and-Feedback#nothing-polls), and a provider that
+pushes no field-change events leaves the pre-write read as the only honest moment to look.
+
+When the two agree, the write proceeds; a matching re-read is not an approval and prompts nobody.
+When they differ, Talos **stops before writing** and shows the item, the expected state, the actual
+state, and **who set it and when** — then offers three outcomes:
+
+| The user picks | What happens |
+| --- | --- |
+| **Keep the human's state** | The write is abandoned. The agent is told the item was superseded and continues |
+| **Apply Talos's move** | The write proceeds over the newer state, which the user has now seen and chosen |
+| **Open the item** | The board item opens so the user can decide with the full history in front of them |
+
+**The conflict prompt is not a [Safeguards](Safeguards-and-Autonomy) approval, and it does not stand
+in for one.** `board.item.move` is [write tier](Safeguards-and-Autonomy#write-tier) and may be
+legitimately allowlisted, so the gate can be silent on a write this prompt still stops — the gate
+asks whether Talos may act, and this asks which of two states is correct. A conflict prompt never
+substitutes for a gate prompt, and an allowlist never suppresses it.
+
+It does obey the same discipline as the gate, because it blocks a session the same way
+([decision 26](Decision-Log#foundational-decisions)):
+
+- **No timer.** It waits as long as the user needs; the session stays alive and
+  [`⌘.` stays reachable](Foundations-Interaction-and-Keyboard#the-stop-guarantee-is-an-interaction-rule).
+- **A prompt that cannot be presented abandons the write** and tells the agent, rather than assuming
+  either state is the right one.
+- Talos [notifies that a session needs the user](Foundations-States-and-Feedback#notifications), and
+  **the choice is never made from the notification** — it is made where the divergence is shown.
+- Abandoning is [recorded as denied, not as an error](Foundations-States-and-Feedback#denial-is-not-failure):
+  nothing failed, and a superseded item is a normal outcome of a shared board.
+- `↩` is unbound. The two outcomes are not symmetrical and the safe one is not obvious, so neither
+  gets the key a user presses to get past a prompt.
+
+**No new action type.** A conflict is the same action meeting a surprise, so `board.item.move` and
+`board.item.update` are conflict-aware within their existing write tier and
+[`taxonomy: 1`](Safeguards-and-Autonomy#the-action-type-taxonomy) is unchanged.
+
+**This narrows the race window; it does not close it.** No supported provider offers a
+compare-and-swap on an item's fields — GitHub Projects' field-update mutation takes no expected-value
+precondition — so a human can still move an item between the re-read and the write. The guarantee is
+therefore **no silent overwrite**, not *no conflict*: what the SPEC rules out is Talos discarding a
+change nobody was shown. Claiming atomicity here would be a promise the provider cannot keep.
+
 ---
 
 ## Safeguards
