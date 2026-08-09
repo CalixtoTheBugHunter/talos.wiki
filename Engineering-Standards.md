@@ -92,6 +92,19 @@ Signing is required rather than optional because Talos is an unsandboxed app tha
 on a developer's machine and is distributed as a notarized binary. Provenance of what went into
 that binary is part of the security story, not paperwork.
 
+**The repository owner is not bound by the list above and may merge or push directly at any time.**
+That is stated here rather than left implicit, per
+[decision 46](Decision-Log#process-decisions): the owner has standing write access, so a list written
+as an absolute would describe a gate the owner steps around routinely — and a rule page a reader knows
+to be untrue in one line teaches that the other lines are negotiable too.
+
+What a bypassed merge skips is the **reviewer**, and nothing else. The
+[spec-driven loop](#spec-driven-workflow) still applies including step 4, the commit still needs a
+[Conventional Commit](#conventional-commits) title because the changelog is generated from it, and the
+change still traces to a [board item](#the-dev-cycle). An unreviewed change that contradicts the wiki
+is the same defect it would have been inside a PR — found later, by someone with less context. Bypass
+is for when the gate has nobody to staff it, not for when the change is inconvenient to defend.
+
 ### Conventional Commits
 
 Commit messages — and therefore squash-merge PR titles — follow
@@ -279,14 +292,15 @@ enforceable, decide the open questions, make the rules enforceable, *then* write
 ## The dev cycle
 
 The board's **Status** field is a state machine, not a set of labels. An issue moves through it in
-one direction, and every transition has an owner and a gate.
+one direction — with a single named exception, the failed-review edge below — and every transition
+has an owner and a gate.
 
 | Status | What is true while an issue sits here | Moved out by | Gate to leave |
 | --- | --- | --- | --- |
 | **Backlog** | Authored against the SPEC. Not scheduled. | Human | Spec Page and DoD filled, binding lines quoted, INVEST holds |
 | **Ready** | Scheduled, unclaimed, and buildable as written | Implementing agent | Nothing in it is still a SPEC gap |
 | **In progress** | Claimed. A branch exists. RIPER-5 is running. | Implementing agent | Plan approved and executed, tests green, SPEC fixed in the same PR if it was wrong |
-| **In review** | PR open, referencing the item, the wiki page, and the DoD criterion | Reviewer | Adversarial review passed — see below |
+| **In review** | PR open, referencing the item, the wiki page, and the DoD criterion | Reviewer | Adversarial review passed — see below. Findings against it send the item [back to In progress](#a-failed-review-returns-the-item-to-in-progress) |
 | **Blocked** | A SPEC gap or an unmet dependency stops the work | Human | The gap is decided in the [Decision Log](Decision-Log) |
 | **Done** | Merged, and its acceptance criteria were *verified* rather than asserted | — | — |
 
@@ -295,6 +309,28 @@ the item to Blocked and raises the gap; it does not stay In progress and decide 
 writing code. The states exist so the board answers "what is true about this work right now" without
 anyone reading the diff — a board where Status means "roughly how the author felt last week" is a
 board nobody consults, and traceability decays into fields nobody trusts.
+
+#### A failed review returns the item to `In progress`
+
+**A review that produces findings moves the item back to `In progress` — the one backwards edge in
+this machine, and the only one.** Everything that row asserts is still true: the item is claimed, the
+branch exists, and RIPER-5 is running again, because
+[a fix is a new Plan and a new Execute](#riper-5-how-an-agent-executes-an-issue). Its gate to leave is
+already what the findings reopened.
+
+The two alternatives each cost something this one does not.
+
+- **`Blocked`** is for a SPEC gap or an unmet dependency, and its gate to leave is that the gap is
+  decided in the [Decision Log](Decision-Log). Routing ordinary findings there makes one state mean
+  two things and blunts the signal Blocked exists to raise. A gap *found during review* still goes to
+  Blocked — that is the gap, not the findings.
+- **Staying in `In review`** leaves the board unable to distinguish "waiting for a reviewer" from
+  "failed, being fixed", which is exactly the decay this section warns about.
+
+Per [decision 44](Decision-Log#process-decisions) this refines
+[decision 28](Decision-Log#process-decisions) rather than reversing it: the machine is one-directional
+except here. A named exception is enforceable; an unnamed one becomes a habit of moving items
+backwards whenever it is convenient.
 
 ### Closing an item is the authoring gate run backwards
 
@@ -357,3 +393,47 @@ inspection rather than by trusting the description:
 An approving review is a claim that someone tried to break the change and could not. A review that
 only reads the PR description checks the author's summary, not the author's work — and the summary
 is written by the party with the least incentive to find the flaw.
+
+### Who reviews
+
+**An agent's review is a self-check, not the [1 approval](#protection-rules-on-main) the protection
+rules require.** An agent contributing to Talos runs under the maintainer's own credentials, so its
+approval is the author's approval under another name — and the claim an approving review makes, that
+*someone tried to break the change and could not*, is not one the party that wrote the change can make
+about itself.
+
+This does not make the agent review worthless; it makes it early. Findings are cheapest to fix before
+a human reads the diff, so [`review-pr`](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills)
+produces a verdict and a findings list, states plainly that it is not the required approval, and leaves
+the gate where a human stands. Per [decision 43](Decision-Log#process-decisions), an agent that claimed
+otherwise would be reporting a gate as passed that nobody staffed.
+
+On a repository with one maintainer this locates the gate rather than removing it. The maintainer may
+[merge without a second reviewer](#protection-rules-on-main) — and does so knowingly, rather than
+because a skill said the review had passed.
+
+### Approving a partial change
+
+**A PR that meets most of its criteria may be approved, provided the reviewer names every unmet
+criterion and links a follow-up board item for each.** The link is the condition and not a courtesy: an
+unmet criterion with no item behind it is simply unmet, and
+[an item with an unmet criterion does not close](#closing-an-item-is-the-authoring-gate-run-backwards).
+The follow-up is [authored like any item](#how-an-issue-is-authored-invest), so the criterion survives
+as a gated ticket instead of as a sentence inside a merged review.
+
+The cost is real and is stated rather than hidden: this is the mechanism by which "we'll do it in the
+next PR" becomes never, and it puts a scope decision in the reviewer's hands. Two limits contain it:
+
+- **The item does not reach `Done`.** [Decision 40](Decision-Log#process-decisions) closes an item
+  criterion by criterion and this changes nothing about that gate — a merged PR with a deferred
+  criterion leaves its item open.
+- **Some criteria are never deferrable.** A criterion carrying a
+  [hard constraint](Contributing#before-you-write-code-read-the-constraints), a release gate
+  ([#9 and #10](MVP-Definition-of-Done#notes-on-the-harder-criteria)), or a
+  [Safeguards](Safeguards-and-Autonomy) behavior is met in the PR or the PR does not merge. Those are
+  "rejected rather than negotiated", and a follow-up issue does not negotiate them.
+
+Deferring is not the same as **striking** a criterion, which removes it from the item and is an
+authoring act with a reason recorded, per
+[§ Closing an item](#closing-an-item-is-the-authoring-gate-run-backwards). A reviewer defers; only the
+item's author strikes.
