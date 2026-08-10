@@ -87,10 +87,15 @@ docs/<short-slug>      spec/<short-slug>
 - **Linear history** — squash-merge only. Merge commits and rebase-merge are disabled.
 - Conversation resolution required before merge.
 - **Signed commits and signed tags required.**
+- **A new commit dismisses an existing approval**, per [decision 48](Decision-Log#process-decisions).
 
 Signing is required rather than optional because Talos is an unsandboxed app that spawns processes
 on a developer's machine and is distributed as a notarized binary. Provenance of what went into
 that binary is part of the security story, not paperwork.
+
+Dismissal on push follows from what [an approving review claims](#review-is-adversarial-by-default):
+that *someone tried to break the change and could not*. That claim is made about a diff, so a diff
+that has changed since carries an approval nobody gave it.
 
 **The repository owner is not bound by the list above and may merge or push directly at any time.**
 That is stated here rather than left implicit, per
