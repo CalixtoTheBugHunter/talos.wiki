@@ -55,6 +55,42 @@ binary inside it, and that check is the one that gates a release.
 
 All three rejections trace back to constraints in [Vision & Principles](Vision-and-Principles).
 
+#### Xcode cannot express arm64-only for a local package target
+
+A documented toolchain limitation, because it changes how the constraint above is enforced. Under
+**Xcode 26.6 / Swift 6.3.3**, a Release build through `Talos.xcodeproj` compiles the `TalosCore`
+package target for `x86_64` as well as `arm64`, and **no committed project configuration prevents it.**
+
+The `TalosCore` target is synthesized from `Package.swift` through the project's
+`XCLocalSwiftPackageReference`, so it never enters the project's build-settings graph —
+`xcodebuild -showBuildSettings` reports only the `Talos` app target. Six mechanisms were tried, each
+in a throwaway clone against a fresh derived-data path, and every one left `x86_64 arm64` on
+`TalosCore.o`:
+
+| Mechanism | Where it was set |
+| --- | --- |
+| `ONLY_ACTIVE_ARCH = YES` | pbxproj, Release config |
+| `VALID_ARCHS = arm64` | pbxproj |
+| `EXCLUDED_ARCHS[sdk=macosx*] = "x86_64 i386"` | pbxproj |
+| `ARCHS_STANDARD = arm64` | pbxproj, both configs |
+| All five keys together | `.xcconfig` base configuration on both project-level configs |
+| `-target arm64-apple-macos26.0` | `Package.swift`, via the target's `swiftSettings` |
+
+Two details worth recording, because they rule out the obvious diagnosis:
+
+- **Debug is already `arm64` alone, and stays that way with `ONLY_ACTIVE_ARCH` removed entirely.** So
+  the double compile is not a missing `ONLY_ACTIVE_ARCH` in Release — the synthesized target is not
+  reading that setting from the project at all. It resolves
+  `VALID_ARCHS = arm64 arm64e i386 x86_64` in both configurations.
+- `swift build -c release` produces `arm64` alone. The limitation is specific to building the package
+  **through the Xcode project**, not to SwiftPM.
+
+**So the constraint is enforced at the invocation.** Only a command-line override reaches the
+synthesized target, because it applies globally, which is why the build command in the repo's
+`README.md` passes `ARCHS=arm64 ONLY_ACTIVE_ARCH=YES` and those arguments are required rather than
+advisory. This does not soften anything above: the release gate is still `lipo -archs` on the binary
+inside the bundle, and that measures `arm64` with or without the overrides.
+
 ---
 
 ## Why unsandboxed is safe here
