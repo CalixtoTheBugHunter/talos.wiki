@@ -66,6 +66,13 @@ well-meaning PR.
 [accessibility gates](Essential-Tools#accessibility). They are release gates, so they are checks
 rather than a review checklist.
 
+Neither stage covers every gate, because a hosted runner cannot assert all of them — a GitHub-hosted
+macOS runner is not a ProMotion display, and whether a surface is *comprehensible* under VoiceOver is a
+judgement rather than an assertion. Per [decision 49](Decision-Log#engineering-decisions), what is left
+over is a **documented manual pre-release check** with its measured values recorded, and
+[Verification](Verification) owns that list. A gate no runner can assert is still a gate; left
+undocumented it becomes the one nobody checks.
+
 ---
 
 ## Git conventions

@@ -31,6 +31,7 @@
 - [MVP Definition of Done](MVP-Definition-of-Done)
 - [Roadmap: Post-MVP](Roadmap-Post-MVP)
 - [Engineering Standards](Engineering-Standards)
+- [Verification](Verification)
 - [Contributing](Contributing)
 
 **Reference**
