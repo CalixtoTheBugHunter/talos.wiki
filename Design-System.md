@@ -93,7 +93,7 @@ PR as the code.
 
 ---
 
-## The four foundations
+## The five foundations
 
 | Foundation | Decides |
 | --- | --- |
@@ -101,6 +101,7 @@ PR as the code.
 | [Interaction & Keyboard](Foundations-Interaction-and-Keyboard) | The binding shortcut map, focus rules, the stop guarantee, and why Return never approves an irreversible action |
 | [Content & Voice](Foundations-Content-and-Voice) | How Talos words its own copy, why it never says "I", approval and error copy, the product lexicon, and localization scope |
 | [States & Feedback](Foundations-States-and-Feedback) | The five states every surface owes, honest progress, denial versus failure, and notifications |
+| [Tone](Foundations-Tone) | The shape of a response — concise by default, one topic, every reference linked, structure over prose, and a decision put to the user as a poll |
 
-Read them in that order. Accessibility constrains the other three, and interaction constrains what
-the copy can assume.
+Read them in that order. Accessibility constrains the other four, interaction constrains what the
+copy can assume, and Tone constrains the shape of what Content & Voice words.

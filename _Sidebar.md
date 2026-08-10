@@ -26,6 +26,7 @@
 - [Interaction & Keyboard](Foundations-Interaction-and-Keyboard)
 - [Content & Voice](Foundations-Content-and-Voice)
 - [States & Feedback](Foundations-States-and-Feedback)
+- [Tone](Foundations-Tone)
 
 **Delivery**
 - [MVP Definition of Done](MVP-Definition-of-Done)
