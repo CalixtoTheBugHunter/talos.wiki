@@ -83,11 +83,18 @@ visual treatment of both belongs to
 ## Cost copy
 
 The [Monitor Screen](Essential-Tools#monitor-screen) reports cost as "An **estimate**, always
-labeled as such in the UI — **never presented as a bill**". Three consequences for the copy:
+labeled as such in the UI — **never presented as a bill**". Four consequences for the copy:
 
 - **The word "cost" never appears unqualified** — `Estimated cost`, never `Cost`.
 - **The label says estimate every time the number is shown**, not once in a footnote or a legend.
 - **Token counts are exact and may be stated plainly**, because the agent reports them.
+- **A figure Talos could not measure reads `Unavailable`, with the reason** —
+  `Unavailable — session log format not recognized`. Never `0`, never `—`, never a blank cell, and
+  never the last figure Talos did manage to parse. Each of those reads as a measurement: a zero is a
+  cheap session, a dash is a formatting choice, and a blank is a bug the user will look for elsewhere.
+  When the count is unavailable the cost derived from it is too, and it says so on its own line rather
+  than inheriting the label from a neighbour. What produces this state is
+  [a log format that changed](Essential-Tools#when-the-log-format-changes).
 
 A number the user reads as a bill is one they reconcile against a real invoice, and the first
 mismatch costs the screen its credibility.

@@ -37,11 +37,63 @@ Also tracked:
 - Task success/failure
 - [Talos-added token overhead](Vision-and-Principles#budgets-that-make-the-above-testable)
 
+### When the log format changes
+
+The parse depends on another tool's output format, and that format
+[changes on that CLI's release schedule, not Talos's](Architecture-The-Orchestration-Boundary#the-adapter-reports-tokens-as-structured-data).
+So drift is a certainty rather than a risk, and what it does is decided here.
+
+**A token count Talos cannot parse is absent and named. It is never repaired, inferred, or shown as
+zero.** Token counts are "Accurate — reported by the agent itself", so a count Talos reconstructed is
+Talos's number wearing the agent's label — and every figure derived from it, cost first, inherits the
+error while still reading as an estimate of something measured. This is
+[honest progress](Foundations-States-and-Feedback#honest-progress) applied to a count: "Talos never
+renders a progress figure it did not measure."
+
+**The session still runs.** A failed parse is the Monitor losing an input, not the agent losing the
+right to work. Talos [connects to an existing agent](Vision-and-Principles#talos-is-not-an-ai) and
+"how to report token usage" is one adapter capability among
+[six](Architecture-The-Orchestration-Boundary#agent-adapters), never a precondition of the others —
+so letting an observer veto the session would invert what Talos is. Everything not derived from the
+parse is unaffected and still recorded: duration, tool-call counts, approvals vs. denials, retries,
+and task success/failure.
+
+**The absence is labeled in two places, because they answer different questions.**
+
+| Where | What it says | Why it is not enough alone |
+| --- | --- | --- |
+| **On every affected number, wherever it is read** | The figure is unavailable, and the reason | Without it, a session with no token record is indistinguishable from a cheap one |
+| **One persistent banner on the Monitor**, while unresolved | The agent, the version the parse stopped working at, and how many sessions are affected | Without it, a user seeing one odd session cannot learn it is a version-wide break |
+
+The per-number label is the rule the SPEC already chose for a context part that is legitimately
+absent — [missing context is labeled where the output is read](Foundations-States-and-Feedback#missing-context-is-labeled-where-the-output-is-read),
+where a project-level banner is rejected because "it is read once, on a screen the user leaves, and by
+the second session it is furniture." The banner here is additive to that label and never a
+replacement for it. The wording of both belongs to
+[Content & Voice § Cost copy](Foundations-Content-and-Voice#cost-copy).
+
+A drifted parse is a **Failed** state on the affected figure, not a
+[**Denied**](Foundations-States-and-Feedback#denial-is-not-failure) one: nothing was gated and the
+user refused nothing. Per [§ Errors](Foundations-States-and-Feedback#errors) the failure is
+attributed to the agent's format rather than described as a Talos malfunction.
+
+**An unmeasurable session is excluded from the
+[token-overhead budget](Vision-and-Principles#budgets-that-make-the-above-testable), and the exclusion
+is counted where the figure appears.** Overhead is a ratio of tokens, so a session with no token count
+supplies no denominator and cannot contribute one. Excluding it silently is the failure mode: the
+release gate would then read green while saying nothing about how much it was measured over, which is
+an unmeasured number presented as measured. So the figure carries its coverage — how many sessions it
+was computed from, and how many were excluded.
+
 ### No proxying
 
 Talos does **not** proxy agent traffic. Intercepting the agent's own connection would be exact,
 but it is fragile across CLI versions and creates a credential surface Talos will not own — see
 [the orchestration boundary](Architecture-The-Orchestration-Boundary).
+
+**Drift is not a reason to revisit this.** An exact number is precisely what proxying offers, so it is
+the fix that will be proposed the first time the parse breaks — and the objection above is unchanged
+by the parse having broken. A labeled absent count is the answer; interception is not.
 
 ### Why this ships at MVP
 
