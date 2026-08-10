@@ -32,7 +32,28 @@ memory footprint of a bundled browser runtime also violates the
 [budgets](Vision-and-Principles#budgets-that-make-the-above-testable), which cap idle memory at
 150 MB.
 
-Both rejections trace back to constraints in [Vision & Principles](Vision-and-Principles).
+### Intel Macs, Rosetta, and universal binaries
+
+**Talos does not support x86_64, and there is no fallback that makes it work anyway.** No universal
+binary, no Rosetta path, no second slice kept building "in case". `Architecture | Apple Silicon only
+(arm64)` above is the whole answer, and this section exists because that row states the target
+without stating what happens to the alternative.
+
+Talos is "an Apple Silicon–exclusive Mac app"
+([Vision & Principles](Vision-and-Principles#talos-is-not-complicated)), and the exclusion is not a scheduling
+decision that a later release reverses. The
+[minimum OS](#decisions) is macOS 26, which no Intel Mac runs, so an x86_64 slice would target a
+configuration that cannot install Talos at all.
+
+**What is binding is the shipped artifact.** The notarized app bundle contains exactly one
+architecture, and a universal or x86_64 bundle is a release defect. An x86_64 slice in an
+*intermediate* build product — an object file, a synthesized package target, anything that never
+reaches the bundle — is a **build-hygiene defect** rather than a broken SPEC promise: it wastes build
+time and misreports the project's intent, and it is fixed on a ticket rather than blocking a release.
+The distinction is not a loophole for shipping one. A bundle is checked with `lipo -archs` on the
+binary inside it, and that check is the one that gates a release.
+
+All three rejections trace back to constraints in [Vision & Principles](Vision-and-Principles).
 
 ---
 
