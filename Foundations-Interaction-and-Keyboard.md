@@ -26,7 +26,7 @@ This table is authoritative. A surface that binds one of these keys elsewhere is
 | Approve a **write**-tier action | `⌘↩` | explicit modifier, never bare `↩` |
 | Approve an **irreversible / outward-facing** action | none | no keyboard shortcut exists; `↩` is unbound |
 | Deny | `⎋` | denial is a normal outcome, so the cheapest key is the safe one |
-| Move focus to the next / previous surface | `⌘⌥→` / `⌘⌥←` | |
+| Move focus to the next / previous surface | `⌘⌥→` / `⌘⌥←` | cycles the top-level surfaces in the sidebar, in sidebar order, and wraps; see [App Shell & Navigation](App-Shell-and-Navigation#moving-between-surfaces) |
 | Focus the input line | `⌘L` | |
 | Open the project in the preferred IDE | `⌘⇧O` | see the hand-off table on [Session Console](Session-Console#what-you-use-instead) |
 | Open a terminal at the project path | `⌘⇧T` | |
@@ -101,6 +101,10 @@ confirmation.
 
 A stop button that needs confirming is not a stop button. The confirmation arrives while the user
 is watching an agent do the wrong thing, and it spends the seconds the guarantee exists to save.
+
+Talos is [one window](App-Shell-and-Navigation#one-window), so `⌘.` is a single app-scoped command
+and the guarantee does not depend on which window has focus — see
+[stop stays reachable](App-Shell-and-Navigation#stop-stays-reachable).
 
 ---
 

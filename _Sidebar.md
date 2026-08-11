@@ -17,6 +17,7 @@
 
 **Behavior**
 - [Safeguards & Autonomy](Safeguards-and-Autonomy)
+- [App Shell & Navigation](App-Shell-and-Navigation)
 - [Session Console](Session-Console)
 - [Essential Tools](Essential-Tools)
 

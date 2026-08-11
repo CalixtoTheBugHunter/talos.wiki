@@ -114,6 +114,9 @@ from a timer that wakes to check. A spinner that costs CPU while idle fails a re
 - Notifications are **local only**, per
   [no telemetry](Technology-and-Distribution#no-telemetry): "Talos collects nothing about you and
   sends nothing anywhere."
+- Activating one brings the main window forward — **reopening it first if it was closed** — selects
+  the project and session it named, and reveals the pending prompt. See
+  [what a notification reopens](App-Shell-and-Navigation#what-a-notification-reopens).
 
 **An approval is never granted from a notification.** Approval happens at the gate, which
 "**interrupts** the reply"
