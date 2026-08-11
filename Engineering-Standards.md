@@ -44,13 +44,19 @@ one is a reviewable diff showing exactly what changed.
 ### CI pipeline order
 
 ```
-lint (SwiftLint + SwiftFormat --lint)
+lint (SwiftLint + SwiftFormat --lint + design-guard)
   → build
   → test (Swift Testing)
   → spec-guard (see below)
   → perf-budget
   → a11y (XCUITest)
 ```
+
+**design-guard** is a step inside `lint`, not a stage of its own, so it adds no required status
+check. It covers the two halves of the [no-values rule](Design-System#the-platform-is-the-design-system)
+that SwiftLint's `custom_rules` structurally cannot: a bundled color asset, which is not a Swift
+file, and a `swiftlint:disable` suppressing one of those rules without citing the decision that
+permits it. Per [decision 56](Decision-Log#engineering-decisions).
 
 Every stage is a required status check on `main`. The two unusual ones:
 

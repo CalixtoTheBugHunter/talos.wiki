@@ -123,11 +123,11 @@ rules, and why Return never approves an irreversible action are decided in
 | Requirement | How it is verified |
 | --- | --- |
 | Dark/Light mode | `a11y` — every surface exercised in both appearance modes |
-| Text-size editing | `a11y` — every surface at 100% and 200%, in both modes; `lint` rejects fixed point sizes |
+| Text-size editing | `a11y` — every surface at 100% and 200%, in both modes; `lint` rejects a fixed point size and `Font.custom` through the SwiftLint custom rules `talos_no_fixed_point_size` and `talos_no_font_custom`, per [decision 56](Decision-Log#engineering-decisions) |
 | Full VoiceOver labeling | `a11y` — label, hint, and role asserted on every control, plus announcement behavior on streaming output and on the approval prompt |
 | Complete keyboard navigation | `a11y` — every surface driven keyboard-only, with no pointer events |
 | Reduce Motion and Reduce Transparency | `a11y` — every surface run with both settings on; review confirms no meaning is carried by material or motion |
-| Contrast meeting WCAG 2.2 AA | Inherited from semantic colors; `lint` rejects hex literals and bundled color assets |
+| Contrast meeting WCAG 2.2 AA | Inherited from semantic colors; `lint` rejects a hex or literal color and `#colorLiteral` through the SwiftLint custom rules `talos_no_hex_or_literal_color` and `talos_no_color_literal`, and rejects a bundled color asset through `tools/design-guard/design-guard.sh`, which scans for `*.colorset` because an asset catalog is not a Swift file SwiftLint can see — per [decision 56](Decision-Log#engineering-decisions) |
 | Never by color alone | Review, against the list above — every state carries a label or a symbol |
 
 Accessibility is not a phase at the end. `a11y` is a first-class commit scope and board area
