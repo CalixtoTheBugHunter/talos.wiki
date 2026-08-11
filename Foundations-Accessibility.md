@@ -127,7 +127,7 @@ rules, and why Return never approves an irreversible action are decided in
 | Full VoiceOver labeling | `a11y` — label, hint, and role asserted on every control, plus announcement behavior on streaming output and on the approval prompt |
 | Complete keyboard navigation | `a11y` — every surface driven keyboard-only, with no pointer events |
 | Reduce Motion and Reduce Transparency | `a11y` — every surface run with both settings on; review confirms no meaning is carried by material or motion |
-| Contrast meeting WCAG 2.2 AA | Inherited from semantic colors; `lint` rejects a hex or literal color and `#colorLiteral` through the SwiftLint custom rules `talos_no_hex_or_literal_color` and `talos_no_color_literal`, and rejects a bundled color asset through `tools/design-guard/design-guard.sh`, which scans for `*.colorset` because an asset catalog is not a Swift file SwiftLint can see — per [decision 56](Decision-Log#engineering-decisions) |
+| Contrast meeting WCAG 2.2 AA | Inherited from semantic colors; `lint` rejects a hex or literal color through the SwiftLint custom rule `talos_no_hex_or_literal_color` and `#colorLiteral` through the already-enabled `discouraged_object_literal`, and rejects a bundled color asset through `tools/design-guard/design-guard.sh`, which scans for `*.colorset` because an asset catalog is not a Swift file SwiftLint can see — per [decision 56](Decision-Log#engineering-decisions) |
 | Never by color alone | Review, against the list above — every state carries a label or a symbol |
 
 Accessibility is not a phase at the end. `a11y` is a first-class commit scope and board area
