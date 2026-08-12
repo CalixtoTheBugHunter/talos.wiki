@@ -44,7 +44,7 @@ one is a reviewable diff showing exactly what changed.
 ### CI pipeline order
 
 ```
-lint (SwiftLint + SwiftFormat --lint + design-guard)
+lint (SwiftLint + SwiftFormat --lint + design-guard + codeowners-guard + pr-title-guard)
   → build
   → test (Swift Testing)
   → spec-guard (see below)
