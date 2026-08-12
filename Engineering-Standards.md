@@ -130,8 +130,13 @@ conditions match refs, so the scoping lives in `.github/CODEOWNERS` and that fil
 earns a path a place on it is that a mistake there is unrecoverable rather than merely annoying — the
 [Safeguards gate](Safeguards-and-Autonomy), the
 [layer that spawns processes](Architecture-The-Orchestration-Boundary#only-the-adapter-layer-spawns-a-process),
-secret handling, the credentials a release holds, the skills every agent contributes through, and the
-`spec-guard` [check](#ci-pipeline-order) that enforces [DoD 11](MVP-Definition-of-Done#checklist).
+secret handling, the credentials a release holds, the skills every agent contributes through, the
+`spec-guard` [check](#ci-pipeline-order) that enforces [DoD 11](MVP-Definition-of-Done#checklist), and,
+per [decision 63](Decision-Log#process-decisions), **the files that carry this list itself** —
+`.github/CODEOWNERS`, and `docs/github/`, home to the ruleset config of record and the script that
+verifies it against what is actually enforced. A mistake in either is unrecoverable the same way: it
+disables the scoping (or the requirement) for every other path on this list, silently, with no code
+owner seeing the diff.
 
 Its reach is narrower than the rule reads, and that is stated here for the same reason the owner's
 exemption is. The owner is a standing bypass actor and GitHub does not permit approving one's own pull
