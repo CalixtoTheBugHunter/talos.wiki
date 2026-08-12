@@ -42,8 +42,10 @@ Also tracked:
 > **Outcome is inferred from the session's end state, typed, and recorded for every session. Talos
 > never asks the agent whether it succeeded.**
 
-Four values, and the first two are already [two of the five states](Foundations-States-and-Feedback#the-five-states-every-surface-owes)
-every surface owes:
+The rate is **`Succeeded ÷ (Succeeded + Failed)`** — both outcomes are in the denominator, and the two
+below it are in neither. Four values, and the first two are already
+[two of the five states](Foundations-States-and-Feedback#the-five-states-every-surface-owes) every
+surface owes:
 
 | Outcome | The end state that produces it | In the success rate? |
 | --- | --- | --- |
@@ -91,7 +93,7 @@ right to work. Talos [connects to an existing agent](Vision-and-Principles#talos
 [six](Architecture-The-Orchestration-Boundary#agent-adapters), never a precondition of the others —
 so letting an observer veto the session would invert what Talos is. Everything not derived from the
 parse is unaffected and still recorded: duration, tool-call counts, approvals vs. denials, retries,
-and task success/failure.
+and [task outcome](#how-task-outcome-is-classified).
 
 **The absence is labeled in two places, because they answer different questions.**
 
