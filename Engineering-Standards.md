@@ -101,6 +101,8 @@ docs/<short-slug>      spec/<short-slug>
 - Conversation resolution required before merge.
 - **Signed commits and signed tags required.**
 - **A new commit dismisses an existing approval**, per [decision 48](Decision-Log#process-decisions).
+- **A code owner's approval is required on the high-risk paths**, per
+  [decision 62](Decision-Log#process-decisions).
 
 Signing is required rather than optional because Talos is an unsandboxed app that spawns processes
 on a developer's machine and is distributed as a notarized binary. Provenance of what went into
@@ -122,6 +124,20 @@ What a bypassed merge skips is the **reviewer**, and nothing else. The
 change still traces to a [board item](#the-dev-cycle). An unreviewed change that contradicts the wiki
 is the same defect it would have been inside a PR — found later, by someone with less context. Bypass
 is for when the gate has nobody to staff it, not for when the change is inconvenient to defend.
+
+Code-owner review is the only rule above scoped to a **path** rather than to the branch. A ruleset's
+conditions match refs, so the scoping lives in `.github/CODEOWNERS` and that file is the list; what
+earns a path a place on it is that a mistake there is unrecoverable rather than merely annoying — the
+[Safeguards gate](Safeguards-and-Autonomy), the
+[layer that spawns processes](Architecture-The-Orchestration-Boundary#only-the-adapter-layer-spawns-a-process),
+secret handling, the credentials a release holds, the skills every agent contributes through, and the
+`spec-guard` [check](#ci-pipeline-order) that enforces [DoD 11](MVP-Definition-of-Done#checklist).
+
+Its reach is narrower than the rule reads, and that is stated here for the same reason the owner's
+exemption is. The owner is a standing bypass actor and GitHub does not permit approving one's own pull
+request, so on a PR the owner authors this gate is met by bypass. It binds outside contributors, and on
+the owner's own changes it marks which paths are worth a second pair of eyes rather than compelling
+one.
 
 ### Conventional Commits
 
