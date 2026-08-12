@@ -34,8 +34,43 @@ Also tracked:
 - Tool-call counts
 - Approvals vs. denials
 - Retries
-- Task success/failure
+- [Task outcome](#how-task-outcome-is-classified)
 - [Talos-added token overhead](Vision-and-Principles#budgets-that-make-the-above-testable)
+
+### How task outcome is classified
+
+> **Outcome is inferred from the session's end state, typed, and recorded for every session. Talos
+> never asks the agent whether it succeeded.**
+
+Four values, and the first two are already [two of the five states](Foundations-States-and-Feedback#the-five-states-every-surface-owes)
+every surface owes:
+
+| Outcome | The end state that produces it | In the success rate? |
+| --- | --- | --- |
+| **Succeeded** | The agent process exited normally and nothing above applies | Yes — numerator |
+| **Failed** | The agent exited abnormally, or Talos could not run it. [Attributed to the agent](Foundations-States-and-Feedback#errors), with the agent's own output shown rather than paraphrased | Yes — denominator only |
+| **Denied** | The session ended because [the gate](Safeguards-and-Autonomy#the-gate-fails-closed) denied and the work could not continue | **No** |
+| **Stopped** | The user stopped it — [`⌘.`](Foundations-Interaction-and-Keyboard#the-stop-guarantee-is-an-interaction-rule) — or quit. The session is still [recorded and resumable](Session-Console) | **No** |
+
+**`Succeeded` means the agent exited cleanly, not that the task was right.** The label is stated in
+those terms wherever it is read, because a clean exit on wrong work would otherwise be presented as a
+verified success — [honest progress](Foundations-States-and-Feedback#honest-progress) applied to an
+outcome. Talos observes a process, and no observer of a process can grade the work inside it.
+
+**`Denied` and `Stopped` are excluded from the rate, and the exclusion is counted where the figure
+appears.** "[Denial is not failure](Foundations-States-and-Feedback#denial-is-not-failure)" —
+"**Recorded as denied**, not as an error, everywhere outcomes appear" — so counting a denial against a
+success rate would make the tier system look like a source of failures and teach the user that
+refusing is a mistake. A stop is the user's own act. Silent exclusion is the failure mode, the same
+one [§ When the log format changes](#when-the-log-format-changes) names for token coverage: a rate
+computed over an unstated subset reads as a rate over everything.
+
+**Asking the agent was rejected, and not on quality grounds.** An agent-reported verdict is a
+**seventh** [adapter capability](Architecture-The-Orchestration-Boundary#agent-adapters), and the six
+are the whole set — so it would change what every adapter contributor owes, for a verdict the agent
+grades about itself. **User-marking was rejected as the primary rule** because a rate whose input is
+optional is a rate over whoever bothered; nothing here forbids adding correction later, and until it
+is decided the recorded outcome is the inferred one.
 
 ### When the log format changes
 
@@ -131,6 +166,35 @@ Memories are:
 - always **inspectable and deletable** by the user
 
 Memories **never leave the machine** except as part of a prompt the user's own agent sends.
+
+### The store is files; SQLite is only an index
+
+> **One plain-text Markdown file per memory under `.talos/local/memories/` is the store. SQLite holds
+> a derived full-text index and nothing that is not also in a file.**
+
+The three properties above are properties of the **store**, not features layered over it:
+
+| Property | What files make of it |
+| --- | --- |
+| **Human-readable** | The file *is* the memory. A user reads and edits it with any editor, with Talos closed and uninstalled |
+| **Inspectable** | `ls` and `cat` — no query, no tool, and no export step between the user and their own data |
+| **Deletable** | "[Deletion is real deletion](#chat-history-management)" becomes a file delete, which the user can perform and verify themselves. Nothing is soft-deleted, because there is no row to flag |
+
+**The index is discardable.** Deleting it costs a rebuild, never a memory. This is what keeps
+search from turning into a second source of truth: when a file and the index disagree, the file wins
+and the index is stale — the same relationship [the wiki has with the code](Contributing).
+
+They live under `.talos/local/` rather than in `.talos/` proper because
+[`.talos/` is versioned in the project repository](Project-Library#where-it-lives), and a commit that
+is pushed is a memory leaving the machine. They do not live in the
+[app's own database](Decision-Log#engineering-decisions) because memories are per project while that
+database is per install.
+
+**SQLite-canonical with an export command was rejected.** It is faster to search and it makes
+"human-readable" a feature that can be broken by a bug, be missing at the moment a user wants it, or
+lag the store it exports — where a file cannot be unreadable while it exists. The cost of choosing
+files is stated: **search is over a rebuildable index rather than the store**, so a corrupt index
+degrades search until it is rebuilt.
 
 ---
 

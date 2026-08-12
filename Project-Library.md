@@ -32,11 +32,21 @@ Secrets are **never** written there — API keys and tokens live only in the **m
     advisor.md        # present but inert until Advisor ships
     self-improver.md  # present but inert until Self-improver ships
   .gitignore          # ignores local/
-  local/              # NEVER committed: session cache, indexes, scratch
+  local/              # NEVER committed
+    memories/         # local persistent memories — durable user data, not scratch
+    *.sqlite          # derived indexes and session cache — discardable, rebuildable
 ```
 
 Everything under `.talos/` is **plain text**. A human can read and edit it without Talos, and any
 agent can read it.
+
+`local/` holds two kinds of thing and they are not equally disposable.
+[Memories](Essential-Tools#local-persistent-memories) are **durable user data** that lives here
+rather than one level up because committing a memory would push it off the machine, which
+"[Memories never leave the machine](Essential-Tools#local-persistent-memories)" forbids — so `local/`
+is never treated as safe to wipe. Everything else in it is derived: the
+[Spec Drive index](#how-specs-are-retrieved), the memory index, and session cache, each rebuildable
+from a source that still exists.
 
 Talos-authored and [Self-improver](Sub-function-Self-improver)-authored changes go through git
 like any other change, which gives you free history of what changed and why.
@@ -102,6 +112,41 @@ A project in this state still satisfies [DoD](MVP-Definition-of-Done#checklist) 
 parts are present, and the Spec Drive part declares absence. The MUST above states what a project
 needs in order to be driven well; it is not a condition Talos checks before opening one.
 
+### How specs are retrieved
+
+> **Keyword and structural retrieval, performed by Talos over an index it builds itself. No
+> embeddings, at MVP or after.**
+
+An embedding is a model call, and
+[the orchestration boundary](Architecture-The-Orchestration-Boundary) does not have a size exemption:
+"[If a feature can only be built by Talos calling a model directly, that feature is out of
+scope](Contributing#before-you-write-code-read-the-constraints)". One embedding for one page is that
+call. Talos also holds [no model API key](MVP-Definition-of-Done#checklist) to make it with.
+
+What the index holds, and it is all text the Spec Drive already publishes:
+
+| | |
+| --- | --- |
+| **Structure** | Page titles, heading hierarchy, and anchors — the same anchors every SPEC link on this wiki already targets |
+| **Content** | Full text, searchable by term and phrase |
+| **Status** | Whether a page or section is **DRAFT**, so [proactive scaling toward planned work](#spec-drive) can find it |
+
+The index lives in `.talos/local/` and is **derived** — never committed, and rebuildable from the
+Spec Drive at any time, so a deleted index is a slower first query rather than lost data.
+
+**Ranking is lexical, and that is a real limit rather than a temporary one.** A question phrased
+unlike the spec's own wording retrieves less, and Talos does not paper over the gap by guessing
+synonyms. What the retrieved set feeds is [context assembly](Talos-Guidelines#when-assembled-context-exceeds-the-ceiling),
+where spec-drive is the **last** part dropped and a part that does not fit is
+[labeled where the output is read](Foundations-States-and-Feedback#missing-context-is-labeled-where-the-output-is-read)
+— so a thin retrieval is visible to the reader of the answer instead of silently shaping it.
+
+**Delegating retrieval to the agent was rejected**, though it honors the boundary just as well and
+would retrieve better. Talos would no longer know what entered the prompt, which leaves the
+[drop order](Talos-Guidelines#where-the-order-is-declared) with nothing to order and the
+[< 5% token-overhead budget](Vision-and-Principles#budgets-that-make-the-above-testable) with nothing
+to measure — and that budget is a release gate.
+
 ---
 
 ## Connectors
@@ -128,6 +173,31 @@ Talos moves, creates, and handles board items according to the needs of each ses
 `board.yaml` maps the provider's real columns to Talos's internal states, so **no
 provider-specific assumptions leak into Talos core**. Swapping Jira for GitHub Projects is a
 config change, not a code change.
+
+### The canonical internal states
+
+> **Six states, and this set is the whole set: `backlog`, `ready`, `in-progress`, `in-review`,
+> `done`, `blocked`.**
+
+It is the same machine as [the dev cycle](Engineering-Standards#the-dev-cycle) —
+`backlog → ready → in-progress → in-review → done`, with `blocked` reachable from any active state
+and one backwards edge from `in-review` to `in-progress` ([decision 44](Decision-Log#process-decisions)).
+Talos builds itself against this machine, so a second one here would be Talos holding two opinions
+about what a task's life looks like.
+
+| Rule | Why |
+| --- | --- |
+| **Every mapped provider column resolves to exactly one internal state** | A column resolving to two makes the state Talos reads depend on which branch looked |
+| **Several provider columns may share one internal state** | Real boards split `in-progress` into "Doing" and "Code review"; collapsing them is the mapping's job |
+| **A column with no counterpart is declared unmapped, never inferred** | Silence is how a provider-specific assumption gets back into Talos core, which is what the mapping exists to prevent. An item in an unmapped column is [a named missing part](Foundations-States-and-Feedback#missing-context-is-labeled-where-the-output-is-read), not a `backlog` item by default |
+| **The names are a public contract** | They are written by hand in `.talos/board.yaml`, which is [versioned in the project repository](#where-it-lives) — so a shipped name is never reused for a different meaning and never renamed in place, the same discipline [decision 37](Decision-Log#foundational-decisions) applies to action types |
+
+**The cost is stated rather than hidden: this is Talos's opinion of a workflow, and a project whose
+workflow differs declares the remainder unmapped.** A four-state set was rejected for the opposite
+cost — without `ready` and `in-review`, Talos cannot express "claimed but not started" or "awaiting a
+reviewer", so [Automator](Sub-function-Automator) could not move an item to the state a finished
+change actually reaches. An open, per-project set was rejected because it is the public contract
+users map against, and there is nothing to map against when every project invents its own.
 
 ### When a human and Talos move the same item
 

@@ -105,8 +105,9 @@ The tradeoff is deliberate. A sandboxed Talos would be safer and useless.
 
 ## No telemetry
 
-Talos collects nothing about you and sends nothing anywhere. All session records, token counts,
-and memories stay on your machine in local SQLite and in `.talos/`.
+Talos collects nothing about you and sends nothing anywhere. Session records and token counts stay
+on your machine in local SQLite, and [memories are plain-text files](Essential-Tools#the-store-is-files-sqlite-is-only-an-index)
+under `.talos/local/memories/` that you can read, edit, and delete without Talos.
 
 The [Monitor Screen](Essential-Tools#monitor-screen) works entirely offline: it parses your
 agent's own session logs and maps them against price tables shipped inside the app. There is no
