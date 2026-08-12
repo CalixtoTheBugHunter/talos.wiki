@@ -333,3 +333,27 @@ gate that only the user can open.
 
 This is defense in depth, not a promise that injection never happens. The assumption is that it
 will, and that it should not matter.
+
+---
+
+## Dependency update age
+
+Everything above guards Talos at runtime. This section guards the repository that builds it — a
+distinct attack surface, because `package.install` above is [irreversible / outward-facing](#irreversible--outward-facing)
+for an *agent's* runtime install, and that tier says nothing about a dependency bump a human or
+Dependabot proposes as a pull request. A compromised maintainer account or a hijacked publish can
+ship a malicious version that looks like a routine update, and an update that merges within minutes
+of that version existing gives nobody — not Talos, not the wider ecosystem — time to notice.
+
+> **A pull request that bumps a dependency — a GitHub Action or a Swift package — to a version
+> published less than a minimum age ago is blocked from merging.** The minimum age is a single
+> configured value, never a number embedded in the check's logic, so it can be tightened or relaxed
+> later without touching the check itself.
+
+The default is **24 hours**. This does not slow or disable automatic updates — Dependabot keeps
+opening PRs on its normal schedule, per [Configure Dependabot and dependency review](https://github.com/CalixtoTheBugHunter/talos/issues/31)
+— it only holds the *merge* until the published version has aged past the threshold, giving a
+malicious or broken release time to be caught before it reaches Talos.
+
+Enforced by the `dependency-age-guard` CI check, which fails the pull request when it finds a
+newly-referenced dependency version younger than the configured minimum age.
