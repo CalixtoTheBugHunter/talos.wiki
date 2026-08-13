@@ -392,6 +392,34 @@ ticket.
 verified, it is written by the party least motivated to find the gap, and it is the point where a
 board stops being a record of what the SPEC asked for and becomes a record of what people said.
 
+### Closing an epic: the `review-epic` fast path
+
+An epic's leaves each already passed [closing an item](#closing-an-item-is-the-authoring-gate-run-backwards)
+and [adversarial review](#review-is-adversarial-by-default) individually — full evidence, verified
+once per leaf. Re-deriving that evidence a second time at the epic level pays for the same proof
+twice for no new claim: the leaves' criteria were never the epic's own. What an epic adds, per
+[§ Epics are authored too](#epics-are-authored-too-against-a-different-list), is a **goal and a done
+condition** distinct from the union of its leaves — and that is the only thing closing an epic newly
+asserts.
+
+`create-issue` still owns the `In review` → `Done` transition. When the item being closed is an
+epic, it runs `review-epic`, which checks three things and nothing more:
+
+1. **Every linked sub-issue is `Done`** on the board — not merely closed on GitHub, since a closed
+   issue and a `Done` board item are not the same claim.
+2. **The epic's own done condition, verified against the Spec Pages it cites** — not the leaves'
+   criteria restated, because the leaves already passed that gate under their own name.
+3. **A smoke test for regression** — a quick, live check (a green run on the required checks, a
+   config value read back from the system it configures) rather than a full re-review, because the
+   leaves' own reviews already attempted to break the change; this step only confirms nothing has
+   drifted since.
+
+A gap found at any of the three sends the item back — to `In progress` if a check fails, to
+`Blocked` if the epic's done condition turns out to be a SPEC gap nobody caught. `review-epic` is a
+delegate `create-issue` runs for this one input shape, the same way a workflow skill runs a
+constraint skill for the diff shape it matches — it does not own a transition of its own, and
+closing a leaf issue never runs it.
+
 ### RIPER-5: how an agent executes an issue
 
 An agent implementing a board item works in **five declared modes** and never acts outside the
