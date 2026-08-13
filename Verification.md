@@ -42,7 +42,10 @@ The budgets that reduce to a number are recorded by **Instruments driven from th
 | Cold launch to interactive | `App Launch` |
 | Idle CPU, no polling timers | `Time Profiler`, `TimerArms` |
 | Frame rate during Liquid Glass animation | `Animation Hitches` |
-| App bundle size | `du` on the release build — no tool needed |
+
+App bundle size is not on this list: `perf-budget` is a hosted-runner check with nothing stopping it
+from asserting a static build property, so it does, and this script does not duplicate it — per this
+page's own rule above, "nothing on this page duplicates a required check."
 
 The script prints **measured value beside SPEC budget** and exits non-zero on breach. The GUI is for
 *diagnosing* a breach; the script is for *asserting* it. A timeline somebody read produces an opinion,
