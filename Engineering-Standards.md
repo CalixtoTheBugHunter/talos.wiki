@@ -41,6 +41,24 @@ Fixtures also fix the format drift problem in the right place. An agent CLI chan
 own release schedule, so a fixture is a dated record of what that CLI actually emitted, and updating
 one is a reviewable diff showing exactly what changed.
 
+### A scanner's self-test never commits its fixture whole
+
+A secret scanner's own self-test is the one place a fixture legitimately needs to look like a real
+credential — proving detection works requires a string the scanner's own rules would actually match.
+That is not an exception to [the suite installs nothing](#the-suite-installs-nothing) above; it is the
+same rule applied to a case that rule did not yet name.
+
+**The finished secret-shaped string never appears as a single contiguous literal in any commit,
+including one a later commit corrects.** It is assembled from non-matching parts at write time — the
+same technique `Tests/TalosCoreTests/LogRedactionTests.swift` already uses for its own redaction
+fixtures — so no snapshot of the repository's history, at any commit, contains the string a scanner
+would flag.
+
+This binds every commit, not only the current one, because a scanner — this repository's own or a
+third party's — walks a pull request's full commit history rather than only its head. A literal
+committed and then replaced still reads as a leak on every later scan, since the commit that
+introduced it never stopped existing. See [decision 66](Decision-Log#engineering-decisions).
+
 ### CI pipeline order
 
 ```
