@@ -144,6 +144,15 @@ Root Talos Guidelines or Project Safeguards.
 ## Reporting security issues
 
 Please do **not** open a public issue for a security vulnerability, especially anything touching the
-[Safeguards gate](Safeguards-and-Autonomy), secret handling, or
-[prompt injection](Safeguards-and-Autonomy#prompt-injection-posture). Contact
-[@CalixtoTheBugHunter](https://github.com/CalixtoTheBugHunter) directly.
+[Safeguards gate](Safeguards-and-Autonomy), secret handling, [prompt
+injection](Safeguards-and-Autonomy#prompt-injection-posture), subprocess spawning, or the
+notarized-build supply chain.
+
+The primary path is **[GitHub private vulnerability reporting](https://github.com/CalixtoTheBugHunter/talos/security/advisories/new),
+enabled on the repository** — the **Report a vulnerability** button on the
+[Security tab](https://github.com/CalixtoTheBugHunter/talos/security). If that flow is unavailable to
+you, contact [@CalixtoTheBugHunter](https://github.com/CalixtoTheBugHunter) directly as a fallback.
+The full policy — scope, acknowledgement and fix timelines, supported versions, and coordinated
+disclosure — lives in [`SECURITY.md`](https://github.com/CalixtoTheBugHunter/talos/blob/main/SECURITY.md)
+at the repository root, because that is the file GitHub's own Security tab reads, not this wiki. See
+[decision 67](Decision-Log#process-decisions).
