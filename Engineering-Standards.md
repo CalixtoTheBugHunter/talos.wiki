@@ -97,6 +97,35 @@ over is a **documented manual pre-release check** with its measured values recor
 [Verification](Verification) owns that list. A gate no runner can assert is still a gate; left
 undocumented it becomes the one nobody checks.
 
+### Workflow hardening
+
+The release workflow holds signing and notarization credentials, which makes every workflow file a
+supply-chain surface rather than only a CI concern. Six rules, enforced by `workflow-hardening-guard`
+as a **step inside `lint`**, the same way `codeowners-guard` and `pr-title-guard` are — adding no
+seventh required status check, per [decision 64](Decision-Log#engineering-decisions)'s precedent that
+a check of this kind widens no required-context gap:
+
+- **Every workflow declares `permissions:` at the top level**, explicit rather than inherited, and it
+  grants no more than `contents: read`.
+- **Anything beyond `contents: read` is granted per job**, never at the workflow level, so a widened
+  permission is visible on the job that needs it rather than ambient across every job in the file.
+- **Every action not local to this repository (`uses: owner/repo@...`) is pinned to a full 40-character
+  commit SHA**, never a tag or a branch — a tag is mutable at the publisher's discretion and a pin is
+  only a pin if it cannot move.
+- **A trailing comment on the same line records the human-readable version** (`# v7.0.1`), so the pin
+  stays reviewable without resolving the SHA by hand.
+- **No workflow triggered by a fork pull request reads a `secrets.*` context.** A fork PR's workflow
+  run does not have the base repository's secrets in the first place on `pull_request`, and this rule
+  is what keeps a future edit from switching the trigger to one that would.
+- **`pull_request_target` is not used**, unless the step immediately beside it carries a comment
+  stating why checking out untrusted fork content together with the base repository's secrets is safe
+  in that specific case.
+
+**What is binding is the ruleset just above, not any specific workflow file's contents at the time this
+was written.** A signing secret does not yet exist anywhere in this repository's workflows; the rule
+that scopes one to the release workflow only is enforced going forward; the release
+workflow itself, and where it should live, is [#120](https://github.com/CalixtoTheBugHunter/talos/issues/120).
+
 ---
 
 ## Git conventions
