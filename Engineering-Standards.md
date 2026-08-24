@@ -100,10 +100,11 @@ undocumented it becomes the one nobody checks.
 ### Workflow hardening
 
 The release workflow holds signing and notarization credentials, which makes every workflow file a
-supply-chain surface rather than only a CI concern. Six rules, enforced by `workflow-hardening-guard`
-as a **step inside `lint`**, the same way `codeowners-guard` and `pr-title-guard` are — adding no
-seventh required status check, per [decision 64](Decision-Log#engineering-decisions)'s precedent that
-a check of this kind widens no required-context gap:
+supply-chain surface rather than only a CI concern. Six rules, per
+[decision 68](Decision-Log#engineering-decisions), enforced by `workflow-hardening-guard` as a **step
+inside `lint`**, the same way `codeowners-guard` and `pr-title-guard` are — adding no seventh required
+status check, per [decision 64](Decision-Log#engineering-decisions)'s precedent that a check of this
+kind widens no required-context gap:
 
 - **Every workflow declares `permissions:` at the top level**, explicit rather than inherited, and it
   grants no more than `contents: read`.
