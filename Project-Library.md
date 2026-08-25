@@ -126,6 +126,39 @@ without touching Talos core — the same shape as the [Board](#board) mapping. A
 lives where the team already writes its specs, and a Talos-only spec location would be a second
 source of truth that nobody outside Talos maintains.
 
+### The `spec.yaml` shape
+
+`spec.yaml` is a mapping with one top-level `specDrive` key, whose own `status` is either `absent`
+or `present`:
+
+```yaml
+specDrive:
+  status: absent
+```
+
+```yaml
+specDrive:
+  status: present
+  locations:
+    - provider: github-wiki
+      url: https://github.com/<org>/<repo>/wiki
+      syncRule: read-only
+```
+
+| Field | Required | Holds |
+| --- | --- | --- |
+| `status` | Yes | `absent` or `present`. A missing `specDrive` key, or a missing `status`, is a validation error — never read as absence, per [absence is a declared state](#when-a-project-has-no-spec-drive) |
+| `locations` | Only when `status: present` | A non-empty sequence of Spec Drive locations. Declaring `locations` together with `status: absent` is a validation error, and an empty `locations` sequence under `status: present` is a validation error rather than being read as absence |
+
+Each entry under `locations` declares one or more Spec Drive locations, per "Typed model for one
+or more Spec Drive locations":
+
+| Field | Required | Holds |
+| --- | --- | --- |
+| `provider` | Yes | One of the registered Spec Drive providers — `github-wiki` at MVP. An unrecognized name is a validation error listing the valid ones |
+| `url` | Yes | A well-formed URL with a scheme, naming the location. A location that cannot be resolved this way is a validation error naming it |
+| `syncRule` | Yes | `read-only` or `talos-may-edit`, per "Talos may edit the specs when the user decides it should" above |
+
 ### When a project has no Spec Drive
 
 **Talos adds the project anyway and records the absence as a declared state.** `spec.yaml` carries
