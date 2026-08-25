@@ -25,6 +25,25 @@ it.
 SwiftLint and SwiftFormat are configured at the repo root in `.swiftlint.yml` and `.swiftformat`.
 Both are also wired as a pre-commit hook so failures surface before CI.
 
+### Code comments explain the non-obvious, not the history
+
+**A comment states a hidden constraint, an invariant, or a workaround that would surprise a
+reader — never what a well-named identifier already says, and never why the change was made.** The
+discussion behind a change, the issue or PR it closes, and the approach considered and rejected
+belong to the commit and the PR description, which
+[Conventional Commits](#conventional-commits) and
+[issue traceability](#issues-are-never-independent-of-the-spec) already carry and keep current. A
+comment repeating that history is a second copy neither `git log`, `git blame`, nor the board updates
+when the thread moves — the same drift
+[one rule, one page](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills) names for the
+wiki, arriving in the code instead.
+
+An issue number, a PR reference, "TODO: revisit after X ships", or a comment narrating the sequence of
+edits that produced the current shape is a finding under this rule, not a style preference. Enforced
+by [`review-pr`](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills) rather than a lint
+rule, since comment content is not mechanically checkable. See
+[Decision 70](Decision-Log#engineering-decisions).
+
 ### The suite installs nothing
 
 **No test requires an installed agent CLI, a real credential, or a network connection.** Adapter tests
