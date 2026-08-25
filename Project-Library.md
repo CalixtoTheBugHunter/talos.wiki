@@ -65,6 +65,48 @@ More than one agent may be configured, and Talos orchestrates the use of each.
 See [Architecture: The Orchestration Boundary](Architecture-The-Orchestration-Boundary#agent-adapters)
 for the adapter model and supported agents.
 
+### The `agents.yaml` shape
+
+`agents.yaml` is a mapping under a top-level `agents:` key, keyed by the agent name that
+`project.yaml`'s own `agents:` list references. Each entry declares:
+
+| Field | Required | Holds |
+| --- | --- | --- |
+| `adapter` | Yes | One of the registered adapter names — `claude-code`, `gemini-cli`, `codex-cli`, `ollama`, per [the adapter table](Architecture-The-Orchestration-Boundary#agent-adapters). An unrecognized name is a validation error listing the valid ones |
+| `mcpServers` | No, defaults to none | A sequence of `{name, command, args, env}` — the MCP servers this agent runs with |
+| `allowedCLIs` | No, defaults to none | A sequence of CLI binary names this agent may invoke |
+
+```yaml
+agents:
+  claude-code:
+    adapter: claude-code
+    mcpServers:
+      - name: github
+        command: npx
+        args: ["-y", "@modelcontextprotocol/server-github"]
+        env:
+          GITHUB_TOKEN: keychain:github-pat
+    allowedCLIs:
+      - git
+      - gh
+```
+
+### Secret references, never secrets
+
+Every `env` value under an MCP server is either an ordinary literal configuration value (`NODE_ENV:
+production`) or a **Keychain reference** — `keychain:<name>`, resolved against a fixed Keychain
+convention (service `"Talos"`, account `<name>`). See [decision 69](Decision-Log#engineering-decisions).
+
+A literal value is a validation error — never merely a warning — the moment either signal fires:
+
+- **the key's own name** suggests it holds a credential: it contains `token`, `secret`, `password`,
+  `credential`, `key`, or `auth`, case-insensitively; or
+- **the value itself** is shaped like a secret: a recognized provider token prefix (for example
+  `sk-`, `ghp_`) or a long, high-entropy run with no recognizable prefix.
+
+The error names the offending key — never the value, so a real secret pasted by mistake is not
+echoed back in the message that reports it.
+
 ---
 
 ## Spec Drive
