@@ -235,6 +235,33 @@ Every connection Talos needs so the agent can change the software.
 Any action against a system **not declared** in `connectors.yaml` is
 [never allowlistable](Safeguards-and-Autonomy#what-is-never-allowlistable).
 
+### The `connectors.yaml` shape
+
+`connectors.yaml` is a mapping under a top-level `connectors:` key, keyed by the connector name.
+Each entry declares:
+
+| Field | Required | Holds |
+| --- | --- | --- |
+| `kind` | Yes | One of `repo`, `monitoring`, `deployment`, `testing` — the four kinds this page names by example above. An unrecognized name is a validation error listing the valid ones |
+| `target` | Yes | A non-empty string naming the system — a repo URL, a monitoring dashboard, a deployment target, a CLI tool name |
+| `reachedVia` | Yes | `mcp` or `cli` — prefer MCP where both exist, per "Prefer MCP tools, then CLI" above. An unrecognized value is a validation error listing `mcp` and `cli` |
+| `env` | No, defaults to none | A mapping of environment values for this connection. Every value is either an ordinary literal or a Keychain reference, the same rule [`agents.yaml`'s `env` uses](#secret-references-never-secrets) |
+
+```yaml
+connectors:
+  github-repo:
+    kind: repo
+    target: https://github.com/org/repo
+    reachedVia: mcp
+    env:
+      GITHUB_TOKEN: keychain:github-pat
+```
+
+The parsed manifest exposes a pure lookup answering "is system X declared for this project?" — the
+query the Safeguards gate depends on for
+[`connector.undeclared`](Safeguards-and-Autonomy#the-action-type-taxonomy) classification. An
+undeclared name is reported as undeclared; it is never inferred or auto-added.
+
 ---
 
 ## Board
