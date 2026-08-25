@@ -276,6 +276,40 @@ Talos moves, creates, and handles board items according to the needs of each ses
 provider-specific assumptions leak into Talos core**. Swapping Jira for GitHub Projects is a
 config change, not a code change.
 
+### The `board.yaml` shape
+
+`board.yaml` is a mapping under a top-level `board:` key. It declares one provider and its
+column mapping:
+
+| Field | Required | Holds |
+| --- | --- | --- |
+| `provider` | Yes | One of the registered board providers — `jira` or `github-projects`, per "Examples: Jira, GitHub Projects" above. An unrecognized name is a validation error listing the valid ones |
+| `columns` | No, defaults to none | A mapping of the provider's real column name to one of [the six canonical internal states](#the-canonical-internal-states). An unrecognized state is a validation error listing the six. A column absent from this mapping is unmapped — never inferred, never defaulted |
+
+```yaml
+board:
+  provider: jira
+  columns:
+    "To Do": ready
+    "In Progress": in-progress
+    "Code Review": in-review
+    "Done": done
+```
+
+```yaml
+board:
+  provider: github-projects
+  columns:
+    Backlog: backlog
+    Todo: ready
+    "In Progress": in-progress
+    Done: done
+```
+
+The parsed manifest exposes a pure lookup answering "what internal state does this column map
+to?" — a column with no entry resolves as unmapped, the same discipline
+[`connectors.yaml`'s `isDeclared`](#connectors) uses for an undeclared system.
+
 ### The canonical internal states
 
 > **Six states, and this set is the whole set: `backlog`, `ready`, `in-progress`, `in-review`,
