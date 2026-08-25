@@ -95,7 +95,9 @@ agents:
 
 Every `env` value under an MCP server is either an ordinary literal configuration value (`NODE_ENV:
 production`) or a **Keychain reference** — `keychain:<name>`, resolved against a fixed Keychain
-convention (service `"Talos"`, account `<name>`). See [decision 69](Decision-Log#engineering-decisions).
+convention: service `"Talos"`, account `<ProjectIdentifier>:<name>` — scoped per project so one
+project cannot read another's. See [decision 71](Decision-Log#engineering-decisions), which
+supersedes [decision 69](Decision-Log#engineering-decisions).
 
 A literal value is a validation error — never merely a warning — the moment either signal fires:
 
