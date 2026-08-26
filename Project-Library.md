@@ -72,7 +72,7 @@ for the adapter model and supported agents.
 
 | Field | Required | Holds |
 | --- | --- | --- |
-| `adapter` | Yes | One of the registered adapter names — `claude-code`, `gemini-cli`, `codex-cli`, `ollama`, per [the adapter table](Architecture-The-Orchestration-Boundary#agent-adapters). An unrecognized name is a validation error listing the valid ones |
+| `adapter` | Yes | The name of a **registered** adapter, matched exactly. Talos ships `claude-code` and targets `gemini-cli`, `codex-cli`, and `ollama` per [the adapter table](Architecture-The-Orchestration-Boundary#agent-adapters); a [contributed adapter](Contributing#the-contract-you-implement) registers under its own name with no edit to Talos, so the set is what the build registered rather than a list on this page. The parser checks only that a name is present and carries it through verbatim; a name that resolves to nothing fails at resolution, naming the file, the value, and the registered names. See [decision 72](Decision-Log#engineering-decisions) |
 | `mcpServers` | No, defaults to none | A sequence of `{name, command, args, env}` — the MCP servers this agent runs with |
 | `allowedCLIs` | No, defaults to none | A sequence of CLI binary names this agent may invoke |
 

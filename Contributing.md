@@ -85,7 +85,10 @@ the launch so no event can arrive before there is somewhere to put it. `AgentEve
 - `output(AgentOutputChunk)` — one incremental piece, on `standardOutput` or `standardError`, as it
   arrived. Never a buffered whole: the console shows output as it happens and cannot be fed by an
   adapter that waits for completion.
-- `toolCall(AgentToolCall)` — the agent stating what it intends to do.
+- `toolCall(AgentToolCall)` — the agent stating what it intends to do: the tool as the agent named
+  it, and `targets` — every path, URL, or command the call acts against, as a list. A list because an
+  approval prompt names [counts and paths](Foundations-Content-and-Voice), and one string cannot
+  carry four files without Talos parsing it back apart.
 - `permissionRequest(AgentPermissionRequest)` — the agent's CLI asking a question of its own accord.
 - `terminated(AgentTermination)` — the last event. The stream finishes after it.
 
@@ -93,7 +96,28 @@ The stream throws only for a Talos-side read failure. The agent's own abnormal e
 `terminated` event carrying `.exited(code:)` and the agent's own last output, because
 [a crash is attributed to the agent](Foundations-States-and-Feedback#errors) and never paraphrased.
 
-**Five guarantees a conformance holds.** Each is checked in `Tests/TalosAdaptersTests/`:
+**No event is dropped, and none is buffered without a bound.** `yield` never suspends, so an adapter
+outrunning its consumer has to choose — and both obvious choices are defects: a dropped `toolCall` is
+an action that never reached the gate, a dropped `output` chunk
+[truncates a word the agent streamed back](Foundations-Tone), and unbounded buffering spends the
+[active-memory budget](Vision-and-Principles#budgets-that-make-the-above-testable) on a fast agent.
+So the backpressure is yours and it belongs at your source: read the child's pipe at the rate you can
+yield, rather than draining it into a queue.
+
+**The tool name is not an action type.** `AgentToolCall.name` is the tool as your agent named it, and
+mapping it onto the [`taxonomy: 1` action type](Safeguards-and-Autonomy#the-action-type-taxonomy) the
+gate classifies against is **your adapter's work** — for the same reason parsing your own log format
+is. Nothing in Talos core switches on that string. See
+[decision 73](Decision-Log#engineering-decisions); the field carrying the mapped name arrives with
+the classifier.
+
+**Five guarantees a conformance holds.** The first three are checked in
+`Tests/TalosAdaptersTests/`. The fourth is checked there as a contract — no shape for a partial stop,
+the run over, the stream closed, callable with an approval pending — while *nothing survives* is
+asserted against a real process tree by
+[the first adapter that spawns one](https://github.com/CalixtoTheBugHunter/talos/issues/52), because
+nothing in the contract module spawns. The fifth is checked in CI by `spec-guard`, over every module
+by path rather than by test:
 
 1. **A tool call and a permission request are never the same event.** They arrive on the same stream
    in a similar shape, and [collapsing them removes the gate](Architecture-The-Orchestration-Boundary#a-tool-call-and-a-permission-request-are-two-events).
@@ -117,6 +141,13 @@ user writes as `adapter:` in [`.talos/agents.yaml`](Project-Library#ai-agent). T
 fresh adapter per resolution, because an adapter holds one run. That name is a **public config
 contract**: it is matched exactly, it is never reused for a different meaning, and an unknown name
 fails naming the file, the value, and the fix rather than falling back to something else.
+
+**The registry is the only validator of that name**, so registering is the whole of it — no list in
+Talos core also has to learn your name. The parser reading `agents.yaml` carries the value through
+verbatim and checks only that one is present, per
+[decision 72](Decision-Log#engineering-decisions). A second list would reject an adapter that exists
+and accept one that does not, and keeping it would have made "never touching Talos core" false for
+every agent past the shipped set.
 
 `AgentAdapter` itself names no agent and no model provider, and it stays that way — the moment it
 names one, agent knowledge has become core knowledge and the claim at the top of this section is no
