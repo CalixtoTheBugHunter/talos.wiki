@@ -38,11 +38,27 @@ when the thread moves — the same drift
 [one rule, one page](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills) names for the
 wiki, arriving in the code instead.
 
-An issue number, a PR reference, "TODO: revisit after X ships", or a comment narrating the sequence of
-edits that produced the current shape is a finding under this rule, not a style preference. Enforced
-by [`review-pr`](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills) rather than a lint
-rule, since comment content is not mechanically checkable. See
-[Decision 70](Decision-Log#engineering-decisions).
+An issue number, a PR reference, "TODO: revisit after X ships", a comment narrating the sequence of
+edits that produced the current shape, a comment restating the declaration's own name or signature, or
+the same rationale stated in both a file-header banner and the doc comment on the declaration it
+precedes is a finding under this rule, not a style preference — as is any comment that could be deleted
+with zero loss to a reader, whichever of the above it falls under. See
+[Decision 70](Decision-Log#engineering-decisions) and
+[Decision 76](Decision-Log#engineering-decisions).
+
+A `///` doc comment is written for **DocC**, and follows its own convention: the first line is a
+plain-text, one-sentence abstract — no links, no Markdown — of at most 150 characters; a blank `///`
+line then separates it from any Discussion that follows. That length is not a style preference either;
+it is [DocC's own writing guidance](https://github.com/swiftlang/swift-docc/blob/main/Sources/docc/DocCDocumentation.docc/writing-symbol-documentation-in-your-source-files.md)
+for what an abstract should be.
+
+**Enforcement is split, and the split is stated rather than left implicit.** A TODO/FIXME/XXX marker,
+an issue or PR reference, and the abstract's length are checked by
+[`comment-guard`](https://github.com/CalixtoTheBugHunter/talos/blob/main/tools/comment-guard/README.md)
+in the `lint` job, because each is a fixed spelling or a count. Everything else this rule names —
+redundancy, restatement, narrated history in free prose, and whether a comment was needed at all — is a
+judgement about meaning, not a spelling, and stays enforced by
+[`review-pr`](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills).
 
 ### The suite installs nothing
 
