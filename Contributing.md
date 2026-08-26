@@ -55,6 +55,73 @@ Wanted: **Gemini CLI**, **Codex CLI**, and **Ollama-backed agent CLIs**.
 If writing an adapter requires changing Talos core, that is a bug in Talos core — please open an
 issue rather than working around it.
 
+### The contract you implement
+
+Everything an adapter needs is in `Sources/TalosAdapters/`. Nothing below requires reading Talos
+core, and an adapter never imports anything above its own module.
+
+Conform to `AgentAdapter`, which is `Sendable`. Its members are the six capabilities above, and
+there is no seventh:
+
+| Capability | Member |
+| --- | --- |
+| How to launch it, and how to stream its output | `launch(_ configuration: AgentLaunchConfiguration) async throws -> AgentEventStream` |
+| How to pass a prompt | `send(_ prompt: AgentPrompt) async throws` |
+| How to detect a tool call or a permission request | The typed events on the stream, plus `resolve(_ requestID:with:) async throws` to carry a decision back |
+| How to report token usage | `tokenUsage() async -> TokenReport` |
+| How to stop it | `stop() async` |
+
+Detection takes two members because surfacing a request and carrying back the answer are the two
+halves of one obligation. Splitting them does not add a capability.
+
+**What you receive.** `AgentLaunchConfiguration` is the working directory and the exact environment
+for the child; nothing is inherited that it does not name. `AgentPrompt` is the prompt Talos
+assembled — transport it unchanged. How your agent is invoked, with which executable, arguments, and
+flags, is your adapter's knowledge and appears nowhere else.
+
+**What you emit.** `AgentEventStream` is `AsyncThrowingStream<AgentEvent, any Error>`, returned by
+the launch so no event can arrive before there is somewhere to put it. `AgentEvent` has four cases:
+
+- `output(AgentOutputChunk)` — one incremental piece, on `standardOutput` or `standardError`, as it
+  arrived. Never a buffered whole: the console shows output as it happens and cannot be fed by an
+  adapter that waits for completion.
+- `toolCall(AgentToolCall)` — the agent stating what it intends to do.
+- `permissionRequest(AgentPermissionRequest)` — the agent's CLI asking a question of its own accord.
+- `terminated(AgentTermination)` — the last event. The stream finishes after it.
+
+The stream throws only for a Talos-side read failure. The agent's own abnormal exit is a
+`terminated` event carrying `.exited(code:)` and the agent's own last output, because
+[a crash is attributed to the agent](Foundations-States-and-Feedback#errors) and never paraphrased.
+
+**Five guarantees a conformance holds.** Each is checked in `Tests/TalosAdaptersTests/`:
+
+1. **A tool call and a permission request are never the same event.** They arrive on the same stream
+   in a similar shape, and [collapsing them removes the gate](Architecture-The-Orchestration-Boundary#a-tool-call-and-a-permission-request-are-two-events).
+2. **Never answer a permission request.** Surface it, and carry back only the decision `resolve` was
+   given. An adapter-supplied answer produces an audit record naming a user who never decided — so
+   never launch a CLI in a mode that suppresses or pre-approves its own prompts.
+3. **A token count you cannot parse is absent, and says why.** Return
+   `TokenReport.unavailable(_:)` with a typed reason and the agent version, never
+   `.measured` with zeros. `tokenUsage()` cannot throw: a lost observation is not a lost right to
+   work, and [the session still runs](Essential-Tools#when-the-log-format-changes).
+4. **`stop()` kills the tree.** It neither throws nor returns a value, deliberately — there is no
+   shape here for a signal that was merely sent.
+   [A surviving child is a failed stop, not a partial one](Safeguards-and-Autonomy#stop-kills-the-tree).
+   It is callable while a permission request waits unresolved, which is the state a session sits in
+   longest.
+5. **Only your module spawns.** `TalosAdapters` is the one module permitted to start a subprocess.
+   The spawn happens inside `launch` and nowhere else.
+
+**How Talos finds you.** Register a factory with `AgentAdapterRegistry` under the exact string a
+user writes as `adapter:` in [`.talos/agents.yaml`](Project-Library#ai-agent). The factory returns a
+fresh adapter per resolution, because an adapter holds one run. That name is a **public config
+contract**: it is matched exactly, it is never reused for a different meaning, and an unknown name
+fails naming the file, the value, and the fix rather than falling back to something else.
+
+`AgentAdapter` itself names no agent and no model provider, and it stays that way — the moment it
+names one, agent knowledge has become core knowledge and the claim at the top of this section is no
+longer true.
+
 ---
 
 ## Technical baseline
