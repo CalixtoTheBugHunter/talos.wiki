@@ -39,12 +39,19 @@ when the thread moves — the same drift
 wiki, arriving in the code instead.
 
 An issue number, a PR reference, "TODO: revisit after X ships", a comment narrating the sequence of
-edits that produced the current shape, a comment restating the declaration's own name or signature, or
-the same rationale stated in both a file-header banner and the doc comment on the declaration it
-precedes is a finding under this rule, not a style preference — as is any comment that could be deleted
-with zero loss to a reader, whichever of the above it falls under. See
+edits that produced the current shape, or a comment restating the declaration's own name or signature
+is a finding under this rule, not a style preference — as is any comment that could be deleted with
+zero loss to a reader, whichever of the above it falls under. See
 [Decision 70](Decision-Log#engineering-decisions) and
 [Decision 76](Decision-Log#engineering-decisions).
+
+**A plain `//` comment block directly beside a `///` doc comment is banned outright, regardless of
+what either one says.** DocC never renders a `//` block — Xcode's Quick Help and a generated
+documentation page show only the `///` one — so a `//` block sitting immediately before or after a
+`///` block is never the right place for anything: it either duplicates what the doc comment already
+says or should have been written inside it. A `// MARK:` block is exempt, since it is Xcode navigation
+rather than documentation and is expected right beside a documented declaration. See
+[Decision 77](Decision-Log#engineering-decisions).
 
 A `///` doc comment is written for **DocC**, and follows its own convention: the first line is a
 plain-text, one-sentence abstract — no links, no Markdown — of at most 150 characters; a blank `///`
@@ -53,11 +60,12 @@ it is [DocC's own writing guidance](https://github.com/swiftlang/swift-docc/blob
 for what an abstract should be.
 
 **Enforcement is split, and the split is stated rather than left implicit.** A TODO/FIXME/XXX marker,
-an issue or PR reference, and the abstract's length are checked by
-[`comment-guard`](https://github.com/CalixtoTheBugHunter/talos/blob/main/tools/comment-guard/README.md)
-in the `lint` job, because each is a fixed spelling or a count. Everything else this rule names —
-redundancy, restatement, narrated history in free prose, and whether a comment was needed at all — is a
-judgement about meaning, not a spelling, and stays enforced by
+an issue or PR reference, the abstract's length, and a `//` block adjacent to a `///` block are checked
+by [`comment-guard`](https://github.com/CalixtoTheBugHunter/talos/blob/main/tools/comment-guard/README.md)
+in the `lint` job, because each is a fixed spelling, a count, or a structural adjacency — never a
+judgement about what either comment says. Everything else this rule names — redundancy, restatement,
+narrated history in free prose, and whether a comment was needed at all — is a judgement about
+meaning, and stays enforced by
 [`review-pr`](Contributing#if-you-contribute-with-an-ai-agent-use-the-skills).
 
 ### The suite installs nothing
