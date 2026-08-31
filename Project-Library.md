@@ -26,6 +26,7 @@ Secrets are **never** written there — API keys and tokens live only in the **m
   connectors.yaml     # repo, monitoring, deployment, testing connections
   board.yaml          # board provider + column/state mapping
   safeguards.md       # project safeguards (human-readable, agent-readable)
+  allowlist.yaml      # per-project, per-action-type Safeguards allowlist
   guidelines/
     assistant.md      # Editable Talos Guidelines, per sub-function
     automator.md
@@ -420,3 +421,30 @@ guideline file whose ceiling it serves, because a sub-function that could re-ran
 hold its own context while dropping the project's. The rule, the pinned parts, and the compiled-in
 default are specified in
 [when assembled context exceeds the ceiling](Talos-Guidelines#when-assembled-context-exceeds-the-ceiling).
+
+### The `allowlist.yaml` shape
+
+The [per-project, per-action-type allowlist](Safeguards-and-Autonomy#rules) that lets a write-tier
+action pass the gate without a prompt. A separate file from `safeguards.md`, because the two differ
+in what may write them: `safeguards.md` is edited by the user by hand, while `allowlist.yaml` is
+edited by the Safeguards approval UI on the user's explicit choice — never by AI either way, per
+[`config.allowlist.write`](Safeguards-and-Autonomy#refused--not-a-tier).
+
+`allowlist.yaml` is a mapping with one top-level `allowlist:` key, holding a sequence of action-type
+names exactly as [the taxonomy](Safeguards-and-Autonomy#the-action-type-taxonomy) spells them:
+
+```yaml
+allowlist:
+  - file.write
+  - git.commit
+```
+
+| Field | Required | Holds |
+| --- | --- | --- |
+| `allowlist` | No, defaults to none | A sequence of action-type name strings. A name absent from the taxonomy is a validation error; a name present but not write-tier — refused, read-tier, or irreversible-tier — is a validation error naming why it can never be allowlisted |
+
+A missing file is an empty allowlist, not an error — a project with no file yet has denied every
+write-tier action, which is deny-by-default rather than a defect to report. There is no field here
+for a second project or a second file's worth of "every action type": the file itself, one per
+project, is the scope — [decision 37](Decision-Log#foundational-decisions)'s exact-string-equality
+rule leaves no room for a prefix, wildcard, or pattern entry to be written into it either.
