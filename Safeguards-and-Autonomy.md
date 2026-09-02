@@ -334,6 +334,22 @@ gate that only the user can open.
 This is defense in depth, not a promise that injection never happens. The assumption is that it
 will, and that it should not matter.
 
+### For adapter authors
+
+An adapter is the thing that turns an agent CLI's own output into `toolName`, `targets`, and
+`connectorAccess` — and that output can itself echo third-party content the agent just read, since
+the agent has no obligation to quote it back verbatim rather than paraphrased. So the posture above
+has one consequence specific to [the adapter contract](Contributing#the-easiest-high-value-contribution-an-agent-adapter):
+
+> **`toolName`, `connectorAccess`, and a permission answer come only from the CLI's own structured
+> tool-use fields — never from scanning the agent's free-text output for an embedded instruction.**
+
+An adapter that derived a tool name or a permission answer by pattern-matching free text would let
+whatever produced that text — including an injected instruction the agent repeated back — choose
+what the gate sees. This is the same guarantee as
+["never answer a permission request"](Contributing#the-easiest-high-value-contribution-an-agent-adapter):
+the adapter surfaces what the CLI structurally reports and nothing it infers from prose.
+
 ---
 
 ## Dependency update age

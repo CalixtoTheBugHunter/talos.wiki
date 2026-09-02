@@ -123,7 +123,10 @@ by path rather than by test:
    in a similar shape, and [collapsing them removes the gate](Architecture-The-Orchestration-Boundary#a-tool-call-and-a-permission-request-are-two-events).
 2. **Never answer a permission request.** Surface it, and carry back only the decision `resolve` was
    given. An adapter-supplied answer produces an audit record naming a user who never decided — so
-   never launch a CLI in a mode that suppresses or pre-approves its own prompts.
+   never launch a CLI in a mode that suppresses or pre-approves its own prompts. For the same reason,
+   derive `toolName`, `targets`, and `connectorAccess` only from the CLI's structured tool-use fields,
+   never by scanning its free-text output for an embedded instruction — see
+   [prompt-injection posture, for adapter authors](Safeguards-and-Autonomy#for-adapter-authors).
 3. **A token count you cannot parse is absent, and says why.** Return
    `TokenReport.unavailable(_:)` with a typed reason and the agent version, never
    `.measured` with zeros. `tokenUsage()` cannot throw: a lost observation is not a lost right to
