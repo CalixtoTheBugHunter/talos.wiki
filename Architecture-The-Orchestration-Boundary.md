@@ -221,3 +221,22 @@ from a **user action**. [Advisor](Sub-function-Advisor) and
 That is the only difference between them, and it is why the structure must be built once, now.
 Getting this right in the MVP is what makes the two post-MVP sub-functions a feature flag rather
 than a refactor.
+
+### When a session ends
+
+A session ends when the adapter emits its terminating event, and for a headless CLI that exits once
+per turn — Claude Code's `-p` mode — "the process exited" is not the same as "the session is over."
+Per [decision 80](Decision-Log#engineering-decisions):
+
+> A clean exit with **no pending permission request** ends the session. A clean exit **with** a
+> pending permission request is a turn boundary only, and the session continues when the gate's
+> decision is carried back to the agent.
+
+So an adapter for a one-shot CLI does not absorb every clean exit and wait for an external stop — a
+completed turn with nothing left to approve terminates the session itself, and only a turn that
+deferred a permission stays open for the resumed turn that answers it.
+
+A running session is also bounded by a **response-liveness timeout** — [decision
+81](Decision-Log#engineering-decisions) — which ends a session that produces nothing for too long
+as **Failed**, while it is *not* waiting on the [Safeguards gate](Safeguards-and-Autonomy#the-gate-fails-closed);
+the gate wait itself is never on a clock.

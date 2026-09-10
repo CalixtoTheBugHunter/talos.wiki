@@ -42,12 +42,21 @@ Each file declares:
 - the **context** it wants assembled
 - its **token ceiling**
 - its **output expectations**
+- its **response-liveness timeout**
 
 Because they are versioned in the repo, **every Self-improver change is a reviewable diff.**
 
 The token ceiling is not decoration — it is how the
 [< 5% token overhead budget](Vision-and-Principles#budgets-that-make-the-above-testable) is
 enforced per sub-function rather than measured after the fact.
+
+The response-liveness timeout, per [decision 81](Decision-Log#engineering-decisions), bounds how
+long a session may produce no stream activity before it ends as
+[**Failed**](Foundations-States-and-Feedback#the-five-states-every-surface-owes) — **60 seconds by
+default**, overridable per project. It is measured only while the session is *not* waiting on the
+[Safeguards gate](Safeguards-and-Autonomy#the-gate-fails-closed): the gate wait has no timer, so the
+timeout can fail a silent session but can never auto-decide an approval. It never overrides
+Safeguards — a lower-ranked guideline setting a wait bound is not a path to a gate decision.
 
 ---
 
