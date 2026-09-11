@@ -429,8 +429,8 @@ has an owner and a gate.
 | --- | --- | --- | --- |
 | **Backlog** | Authored against the SPEC. Not scheduled. | Human | Spec Page and DoD filled, binding lines quoted, INVEST holds |
 | **Ready** | Scheduled, unclaimed, and buildable as written | Implementing agent | Nothing in it is still a SPEC gap |
-| **In progress** | Claimed. A branch exists. RIPER-5 is running. | Implementing agent | Plan approved and executed, tests green, SPEC fixed in the same PR if it was wrong |
-| **In review** | PR open, referencing the item, the wiki page, and the DoD criterion | Reviewer | Adversarial review passed — see below. Findings against it send the item [back to In progress](#a-failed-review-returns-the-item-to-in-progress) |
+| **In progress** | Claimed. A branch exists. RIPER-5 is running. | Implementing agent | Plan approved and executed, tests green, the change [functionally verified by a human](#a-human-verifies-the-change-before-it-advances), SPEC fixed in the same PR if it was wrong |
+| **In review** | PR open, referencing the item, the wiki page, and the DoD criterion | Reviewer | Adversarial review passed and the change [functionally verified by a human](#a-human-verifies-the-change-before-it-advances) before it closes — see below. Findings against it send the item [back to In progress](#a-failed-review-returns-the-item-to-in-progress) |
 | **Blocked** | A SPEC gap or an unmet dependency stops the work | Human | The gap is decided in the [Decision Log](Decision-Log) |
 | **Done** | Merged, and its acceptance criteria were *verified* rather than asserted | — | — |
 
@@ -569,6 +569,45 @@ otherwise would be reporting a gate as passed that nobody staffed.
 On a repository with one maintainer this locates the gate rather than removing it. The maintainer may
 [merge without a second reviewer](#protection-rules-on-main) — and does so knowingly, rather than
 because a skill said the review had passed.
+
+### A human verifies the change before it advances
+
+An [agent's review is a self-check](#who-reviews), and the [required checks](#ci-pipeline-order) assert
+only what a hosted runner can. Neither exercises the running change the way a person using it would —
+[decision 80](Decision-Log#foundational-decisions) is a session-completion bug that passed a green
+suite and the agent's own review and surfaced only under manual testing. So a change is **functionally
+verified by a human before it advances**, and this gate sits on the two forward transitions where the
+change would otherwise proceed unexercised: leaving `In progress` (before a commit, a push, or a PR)
+and leaving `In review` (before the item closes to `Done`).
+
+The order is fixed, and the agent's own work comes first because it is cheapest to do first:
+
+1. **The agent completes its [Review](#riper-5-how-an-agent-executes-an-issue) self-check** — against
+   the plan, the acceptance criteria, and every constraint page touched.
+2. **The agent then exercises the item's acceptance criteria against the change.** Where the change is
+   observable by running the app, that is running it and driving the criteria; where it is not — a
+   skills, CI, or docs change — it is a regression check and a simple test proportional to the change.
+   An agent that cannot launch the app states that as a blocker rather than skipping the step.
+3. **The workflow pauses and hands the human concise test guidance** — what changed, and the few steps
+   to exercise it — then waits. It does not commit, push, open a PR, or close the item until the human
+   has confirmed the change against the running result.
+
+Two things this gate is not, and each names the failure it exists to prevent:
+
+- **It is not the [reviewer approval](#who-reviews).** That is a human reading the diff to refute it;
+  this is a human running the change. One maintainer meets both, but they are different acts, and
+  [decision 46](Decision-Log#process-decisions)'s owner bypass covers the reviewer, not this — **this
+  gate binds every contributor, the owner included**, because it is the only point at which the change
+  is run by a person at all.
+- **It is not asserted, it is recorded.** Per
+  [Verification § The result is recorded, not asserted](Verification#the-result-is-recorded-not-asserted),
+  the one-line outcome — what was tested, the result, and the date — is written onto the item, not
+  summarized as "verified". A pause nobody can later see happened is a pause that quietly stops
+  happening.
+
+The guidance stays short for the reason [Verification](Verification#the-manual-half)'s own manual list
+does: a twelve-step script is skimmed by the third item, and a skimmed check is
+[indistinguishable from a passing one](#the-suite-installs-nothing).
 
 ### Approving a partial change
 
