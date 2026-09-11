@@ -209,6 +209,13 @@ What the index holds, and it is all text the Spec Drive already publishes:
 | **Content** | Full text, searchable by term and phrase |
 | **Status** | Whether a page or section is **DRAFT**, so [proactive scaling toward planned work](#spec-drive) can find it |
 
+**A DRAFT page or section is marked by the uppercase token `DRAFT` in a heading** — for example
+`## Retention policy (DRAFT)` — which marks that section and every subsection under it as planned
+rather than current, until a heading at the same or a higher level ends the scope. GitHub Wikis carry
+no front-matter, so the marker rides on the heading hierarchy the index already captures, and a whole
+page is marked DRAFT by marking its top heading. See
+[decision 84](Decision-Log#foundational-decisions).
+
 **The content is fetched by the connected agent, not by Talos.** Reading a remote wiki is
 [the agent's work](Architecture-The-Orchestration-Boundary#division-of-responsibility), so Talos
 makes no network call to build the index: a distinct agent run — on project setup and on explicit
