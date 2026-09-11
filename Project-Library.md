@@ -209,6 +209,16 @@ What the index holds, and it is all text the Spec Drive already publishes:
 | **Content** | Full text, searchable by term and phrase |
 | **Status** | Whether a page or section is **DRAFT**, so [proactive scaling toward planned work](#spec-drive) can find it |
 
+**The content is fetched by the connected agent, not by Talos.** Reading a remote wiki is
+[the agent's work](Architecture-The-Orchestration-Boundary#division-of-responsibility), so Talos
+makes no network call to build the index: a distinct agent run — on project setup and on explicit
+refresh — retrieves the wiki through the agent's own MCP or CLI, and Talos indexes what comes back.
+Because [a session's context is assembled before the agent runs](Architecture-The-Orchestration-Boundary#the-shared-session-model),
+the index is built **out of band** and a session only ever *reads* it; a project whose agent cannot
+reach the wiki has no Spec Drive context, [labeled where the output is read](Foundations-States-and-Feedback#missing-context-is-labeled-where-the-output-is-read),
+exactly as a [declared-absent](#when-a-project-has-no-spec-drive) one does. See
+[decision 83](Decision-Log#foundational-decisions).
+
 The index lives in `.talos/local/` and is **derived** — never committed, and rebuildable from the
 Spec Drive at any time, so a deleted index is a slower first query rather than lost data.
 
