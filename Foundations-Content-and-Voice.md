@@ -144,7 +144,7 @@ their examples, so it is developer-owned and compiled in. No session, user, or a
 
 ## Writing mechanics
 
-- **Sentence case for everything**, buttons included: `Stop session`, not `Stop Session`.
+- **Sentence case for everything**, visible button text included: `Stop session`, not `Stop Session`. A control may instead be an icon, whose accessible (VoiceOver) label still follows sentence case.
 - **No terminal punctuation on labels, buttons, or column headers.** Full stops inside sentences.
 - **Numbers as digits** — `3 files`, `1 session`, never `three files`.
 - **Paths, commands, and branch names in monospace**, so a literal never reads as prose.
