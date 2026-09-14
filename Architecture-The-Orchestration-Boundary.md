@@ -147,6 +147,36 @@ launches its CLI in a mode that suppresses or pre-approves the CLI's own prompts
 confirms a prompt itself has granted consent no user gave, and the
 [audit log](Safeguards-and-Autonomy#rules) then names an actor who never decided.
 
+### The CLI's own configuration is how it authenticates
+
+**An adapter launches its CLI with the user's own CLI configuration loaded, and with no
+project-level or repository-level configuration loaded.** "Agent CLIs use their own existing
+authentication" is a
+[consequence that must hold at all times](#consequences-that-must-hold-at-all-times), and that
+authentication is not something Talos can supply — it is a provider selection, a profile, a region,
+or a stored login, and it lives in the CLI's own settings. An adapter that suppresses every settings
+source hands the CLI no credentials at all, so the session never reaches a model and the run fails
+before the first turn.
+
+Project and repository configuration is excluded for a different reason, and the asymmetry is the
+point: the user's configuration is the user's own, while a project's is whatever the cloned
+repository happened to commit. Loading the latter would run a checked-in hook the moment a session
+starts on an unfamiliar repository — code nobody asked for, executing because a project was opened.
+
+**Loading the user's configuration does not relax [the gate](Safeguards-and-Autonomy#rules).** A
+mutating tool call is held by the adapter's own gate regardless of what the user's configuration
+says about it, because the gate's hold is a refusal and a refusal is not overridden by another
+source's approval. An adapter must verify that on the CLI it wraps rather than assume it: if a
+foreign approval *can* release a call the gate held, that CLI cannot be launched with foreign
+configuration loaded at all, and the adapter's report says so.
+
+The cost is stated rather than hidden. A user's own configuration may **block** a call the gate
+allowed, and may add its own context to a turn — so a denial the user did not make in Talos can
+appear as the agent reporting a blocked tool, and Talos is no longer the only author of what reaches
+the model. Both are visible in the [session console](Session-Console) as the agent's own output;
+neither is recorded as a Talos [gate decision](Safeguards-and-Autonomy#rules), because Talos did not
+make one.
+
 ### The adapter reports tokens as structured data
 
 **Token usage crosses the adapter boundary as structured data — counts and a model name — never as

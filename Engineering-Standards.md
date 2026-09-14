@@ -592,6 +592,18 @@ The order is fixed, and the agent's own work comes first because it is cheapest 
    to exercise it — then waits. It does not commit, push, open a PR, or close the item until the human
    has confirmed the change against the running result.
 
+**Steps 2 and 3 cover the sad paths, not only the happy one.** For every criterion exercised, the
+run where the thing works is named *and* the runs where it is absent, declined, or failing are —
+an empty or declared-absent state, a denial at [the gate](Safeguards-and-Autonomy#the-gate-fails-closed),
+an error the surface has to report. This is
+[the five states every surface owes](Foundations-States-and-Feedback#the-five-states-every-surface-owes)
+asked of the verification rather than of the code, and it is aimed at the specific thing an agent's
+own pass is worst at: an agent drives the path it built and finds it working, because the failing
+path is the one it did not think of while building. Where a criterion genuinely has no sad path, the
+guidance says so, rather than leaving the human to notice the omission and wonder whether it was
+deliberate. It stays inside the short-guidance rule below — a happy path and its one or two failing
+counterparts, not an enumeration of everything that could go wrong.
+
 Two things this gate is not, and each names the failure it exists to prevent:
 
 - **It is not the [reviewer approval](#who-reviews).** That is a human reading the diff to refute it;
