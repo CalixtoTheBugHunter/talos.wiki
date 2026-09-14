@@ -35,6 +35,7 @@ Secrets are **never** written there — API keys and tokens live only in the **m
   .gitignore          # ignores local/
   local/              # NEVER committed
     memories/         # local persistent memories — durable user data, not scratch
+    spec-drive/       # Spec Drive Markdown the agent fetched — discardable, re-fetchable
     *.sqlite          # derived indexes and session cache — discardable, rebuildable
 ```
 
@@ -225,6 +226,27 @@ the index is built **out of band** and a session only ever *reads* it; a project
 reach the wiki has no Spec Drive context, [labeled where the output is read](Foundations-States-and-Feedback#missing-context-is-labeled-where-the-output-is-read),
 exactly as a [declared-absent](#when-a-project-has-no-spec-drive) one does. See
 [decision 83](Decision-Log#foundational-decisions).
+
+**What the refresh run is, and what the agent is asked for.** The run enters
+[the one session pipeline](Architecture-The-Orchestration-Boundary#the-shared-session-model) as an
+[Assistant](Sub-function-Assistant) run whose intent Talos authors rather than the user typing it, so
+context assembly, [the Safeguards gate](Safeguards-and-Autonomy#rules) on every mutating tool call, the
+console, and the token accounting all apply to it unchanged. What it asks for is fixed: **write the Spec
+Drive's Markdown unaltered into [`.talos/local/spec-drive/`](#where-it-lives)**, through the agent's own
+CLI or MCP, and Talos indexes those files. The content is never requested as the agent's *answer* — a
+model reproducing a document in its output retypes it, so the index would hold what the model wrote
+rather than what the wiki says. See [decision 85](Decision-Log#foundational-decisions) and
+[decision 86](Decision-Log#foundational-decisions).
+
+**Nothing caps how much the builder indexes.** The requesting guideline's
+[token ceiling](Talos-Guidelines#when-assembled-context-exceeds-the-ceiling) bounds what reaches a
+prompt per turn and is the only bound; a page or byte cap at index time would be a number no page
+states, and a builder that quietly indexed part of a Spec Drive would serve partial spec invisibly —
+sections that were never candidates cannot be
+[labeled where the output is read](Foundations-States-and-Feedback#missing-context-is-labeled-where-the-output-is-read).
+What is owed instead is measurement against the
+[active-memory budget](Vision-and-Principles#budgets-that-make-the-above-testable). See
+[decision 87](Decision-Log#foundational-decisions).
 
 The index lives in `.talos/local/` and is **derived** — never committed, and rebuildable from the
 Spec Drive at any time, so a deleted index is a slower first query rather than lost data.
