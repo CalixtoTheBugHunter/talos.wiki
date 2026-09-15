@@ -77,11 +77,13 @@ for the adapter model and supported agents.
 | `adapter` | Yes | The name of a **registered** adapter, matched exactly. Talos ships `claude-code` and targets `gemini-cli`, `codex-cli`, and `ollama` per [the adapter table](Architecture-The-Orchestration-Boundary#agent-adapters); a [contributed adapter](Contributing#the-contract-you-implement) registers under its own name with no edit to Talos, so the set is what the build registered rather than a list on this page. The parser checks only that a name is present and carries it through verbatim; a name that resolves to nothing fails at resolution, naming the file, the value, and the registered names. See [decision 72](Decision-Log#engineering-decisions) |
 | `mcpServers` | No, defaults to none | A sequence of `{name, command, args, env}` — the MCP servers this agent runs with |
 | `allowedCLIs` | No, defaults to none | A sequence of CLI binary names this agent may invoke |
+| `model` | No, defaults to none | The model the adapter runs this agent on, named verbatim. A **selection, never a credential** — a `keychain:` reference or a secret-shaped value is rejected the same way a secret `env` literal is, naming the field and not the value. Talos hands it to the CLI as a selection rather than calling any model itself. Absent, the choice is left to the CLI's own configuration. See [decision 91](Decision-Log#engineering-decisions), which supersedes [decision 90](Decision-Log#engineering-decisions) |
 
 ```yaml
 agents:
   claude-code:
     adapter: claude-code
+    model: opus-4-7
     mcpServers:
       - name: github
         command: npx
@@ -92,6 +94,12 @@ agents:
       - git
       - gh
 ```
+
+When `model` is set, Talos — not only the user's machine configuration — is an author of what reaches
+the model, the cost [decision 89](Decision-Log#engineering-decisions) stated when it deferred this and
+[decision 90](Decision-Log#engineering-decisions) accepted when it adopted it. The selection takes
+effect through the CLI's own `--model` flag, per [decision 91](Decision-Log#engineering-decisions):
+the settings file's `model` key does not override the account default under `--setting-sources user`.
 
 ### Secret references, never secrets
 
