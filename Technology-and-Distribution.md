@@ -112,3 +112,7 @@ under `.talos/local/memories/` that you can read, edit, and delete without Talos
 The [Monitor Screen](Essential-Tools#monitor-screen) works entirely offline: it parses your
 agent's own session logs and maps them against price tables shipped inside the app. There is no
 network call involved in cost tracking.
+
+### Reference
+Apple Xcode 27 Release Notes: https://developer.apple.com/documentation/updates/xcode
+Swift Documentation: https://developer.apple.com/documentation/swift
