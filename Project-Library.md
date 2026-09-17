@@ -326,6 +326,15 @@ Talos moves, creates, and handles board items according to the needs of each ses
 provider-specific assumptions leak into Talos core**. Swapping Jira for GitHub Projects is a
 config change, not a code change.
 
+**The connector is the agent's, not a Talos client.** The connected agent performs every board
+read, create, and move through its own MCP/CLI; Talos holds no board API client, per
+[decision 93](Decision-Log#foundational-decisions). Talos maps columns to internal states,
+assembles board state into context **out of band** — the same shape as
+[the Spec Drive index](#how-specs-are-retrieved) — and classifies and gates the agent's board tool
+calls. The immediate pre-write re-read in
+[§ When a human and Talos move the same item](#when-a-human-and-talos-move-the-same-item) is the
+agent's, observed by Talos.
+
 ### The `board.yaml` shape
 
 `board.yaml` is a mapping under a top-level `board:` key. It declares one provider and its
