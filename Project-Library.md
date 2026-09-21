@@ -405,7 +405,7 @@ Talos holds two values, and the pair is what makes a conflict nameable:
 | | Where it comes from |
 | --- | --- |
 | **Expected** | The board state read when the session's [context was assembled](Architecture-The-Orchestration-Boundary#the-shared-session-model) — what Talos believes it is changing *from* |
-| **Actual** | A `board.read` performed immediately before the write — what is really there now |
+| **Actual** | A [`board.read`](#board) performed when the write is gated — the out-of-band, Talos-authored run read back from disk ([decision 94](Decision-Log#foundational-decisions)), since Talos holds no board client. What is really there now |
 
 **Writes that change existing state re-read first; `board.item.create` does not.** A move or a field
 update is changing something a human may have touched, and a new item has no prior state to diverge
