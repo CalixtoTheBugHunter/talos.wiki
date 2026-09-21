@@ -454,6 +454,16 @@ precondition — so a human can still move an item between the re-read and the w
 therefore **no silent overwrite**, not *no conflict*: what the SPEC rules out is Talos discarding a
 change nobody was shown. Claiming atomicity here would be a promise the provider cannot keep.
 
+**A re-read that cannot complete is the same blind spot, and the write proceeds.** When the
+out-of-band `board.read` errors or writes no items, Talos has no actual state to compare, which is
+indistinguishable from an unchanged board — so the check resolves as agreeing and the write proceeds
+rather than being abandoned ([decision 95](Decision-Log#foundational-decisions)). This is the
+opposite of the unpresentable-**prompt** case above, which abandons: there a divergence exists and
+only the display failed, while here there is no divergence to show, and stopping every move whenever
+the board is briefly unreachable would block legitimate work on absent data. The stated cost is that
+a change made between assembly and a failed re-read is overwritten unseen — the same conflict the
+race window cannot close, reached a different way.
+
 ---
 
 ## Safeguards
