@@ -172,6 +172,17 @@ verb would have given: a read against an undeclared system is `connector.undecla
 `connector.read`. Where target and verb disagree, the more restrictive wins — the same principle as
 the [unrecognized call](#action-classification), applied to an unrecognized target.
 
+A git operation is recognized from the agent's own tool call by the adapter and classified into the
+type above — the adapter parses the `git`/`gh` command it runs, and a command it cannot recognize
+carries no classification and falls to the most-restrictive default, per
+[decision 97](Decision-Log#foundational-decisions). A git operation reaching a remote resolves to
+`connector.undeclared` unless the project declares a [`repo` connector](Project-Library#connectors)
+(or the command's explicit URL matches a declared repo target). **`git.push.protected` is not
+produced by Talos** — branch protection is enforced by git and the remote, not classified here, so
+every push is `git.push` and git rejects a protected write itself, per
+[decision 98](Decision-Log#foundational-decisions). The type stays named so the allowlist store still
+rejects it and so exact-string matching still keeps a `git.push` allowlist from ever matching it.
+
 ### Refused — not a tier
 
 These are not gated actions with a tier. They are **refused outright**, because

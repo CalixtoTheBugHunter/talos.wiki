@@ -84,6 +84,15 @@ Fixtures also fix the format drift problem in the right place. An agent CLI chan
 own release schedule, so a fixture is a dated record of what that CLI actually emitted, and updating
 one is a reviewable diff showing exactly what changed.
 
+**One opt-in lane is exempt, and only that lane.** A test may use a real CLI, credential, and network
+when it is gated behind an environment flag and never runs in the default suite or CI — the case
+[decision 99](Decision-Log#engineering-decisions) carves out for [DoD #5](MVP-Definition-of-Done#notes-on-the-harder-criteria)'s
+live "opens a real PR" / "denies a real merge" proof, which needs a live agent session this rule
+otherwise keeps out. A developer runs it locally with their own auth against a scratch repo and
+[records the result on the item](Verification#the-result-is-recorded-not-asserted); the default `test`
+stage still installs nothing, so hosted CI holds no token and the exemption widens nothing for any
+other test.
+
 ### A scanner's self-test never commits its fixture whole
 
 A secret scanner's own self-test is the one place a fixture legitimately needs to look like a real
