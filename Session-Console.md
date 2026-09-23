@@ -17,6 +17,11 @@ Plus **one input line** for talking to the agent.
 
 Sessions are **resumable**, and output is **copyable and exportable**.
 
+A message sent while the agent is working **interrupts** the current turn and resumes the session
+with that message, rather than waiting behind it — the input always reaches the agent, and the session
+never runs two turns at once. Interrupting a turn that holds a pending approval
+[denies that pending action](Safeguards-and-Autonomy#the-gate-fails-closed).
+
 ---
 
 ## What it is not
