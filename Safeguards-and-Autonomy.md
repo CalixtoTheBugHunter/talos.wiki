@@ -1,3 +1,10 @@
+---
+type: Feature Spec
+title: "Safeguards & Autonomy"
+description: "Tiered, deny-by-default autonomy and the gate that makes running autonomous agents on real work safe."
+tags: [mvp, safety, autonomy]
+timestamp: 2026-09-22
+---
 # Safeguards & Autonomy
 
 Autonomy in Talos is **tiered and deny-by-default**. This is the layer that makes an orchestrator

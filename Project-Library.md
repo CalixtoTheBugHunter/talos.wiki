@@ -1,3 +1,10 @@
+---
+type: Feature Spec
+title: Project Library
+description: "The per-project configuration that makes a project usable by AI agents: AI Agent, Spec Drive, Connectors, Board and Safeguards."
+tags: [mvp, project, board, agents]
+timestamp: 2026-09-21
+---
 # Project Library
 
 Everything the user configures per project so it can be driven through Talos. The Project Library

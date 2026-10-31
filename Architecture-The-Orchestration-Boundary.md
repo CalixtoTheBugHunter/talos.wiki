@@ -1,3 +1,10 @@
+---
+type: Architecture
+title: "Architecture: The Orchestration Boundary"
+description: "The most important architectural rule: Talos orchestrates and the connected AI agents perform every MCP and CLI action."
+tags: [architecture, agents, boundary]
+timestamp: 2026-09-14
+---
 # Architecture: The Orchestration Boundary
 
 This is the **most important architectural rule in Talos**. Everything else follows from it.

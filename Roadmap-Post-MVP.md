@@ -1,3 +1,10 @@
+---
+type: Roadmap
+title: "Roadmap: Post-MVP"
+description: Post-MVP projects and the decision each one forbids the MVP from getting wrong.
+tags: [post-mvp, roadmap]
+timestamp: 2026-08-07
+---
 # Roadmap: Post-MVP
 
 These belong in the specs **now** so the system is architected to scale into them, but they are not

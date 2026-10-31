@@ -1,3 +1,10 @@
+---
+type: Sub-function
+title: "Sub-function: Self-improver"
+description: "The Self-improver sub-function (post-MVP): runs on a schedule and tunes Talos to be more effective and cheaper."
+tags: [post-mvp, sub-function, guidelines]
+timestamp: 2026-08-07
+---
 # Sub-function: Self-improver
 
 # 🔜 Coming soon

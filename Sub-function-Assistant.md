@@ -1,3 +1,10 @@
+---
+type: Sub-function
+title: "Sub-function: Assistant"
+description: "The Assistant sub-function: user-selected, read-tier by default, helps the user manually achieve their goals."
+tags: [mvp, sub-function, agents]
+timestamp: 2026-08-07
+---
 # Sub-function: Assistant
 
 **Status: MVP** — ships in v1.0.

@@ -1,3 +1,10 @@
+---
+type: Architecture
+title: "Technology & Distribution"
+description: "Language, OS, architecture, sandboxing, distribution and update decisions for the Talos app."
+tags: [architecture, platform, release]
+timestamp: 2026-09-15
+---
 # Technology & Distribution
 
 ## Decisions

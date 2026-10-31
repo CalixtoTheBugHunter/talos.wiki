@@ -1,3 +1,10 @@
+---
+type: Process
+title: Verification
+description: How a release is verified on a developer machine for the gates CI cannot assert.
+tags: [process, release, verification]
+timestamp: 2026-08-12
+---
 # Verification
 
 How a release is verified on a developer machine, for the gates

@@ -1,3 +1,10 @@
+---
+type: Design Foundation
+title: "Foundations: Content & Voice"
+description: "The words Talos writes in its own name and never writes, so its voice stays distinct from the agent's."
+tags: [design, content, voice]
+timestamp: 2026-09-11
+---
 # Foundations: Content & Voice
 
 Content & Voice decides the words Talos writes in its own name, and the words it never writes.

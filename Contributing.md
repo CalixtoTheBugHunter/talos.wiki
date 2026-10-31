@@ -1,3 +1,10 @@
+---
+type: Process
+title: Contributing
+description: "How to contribute to open-source Talos: license, rules that must not be violated, security reporting and the Claude skills workflow."
+tags: [process, contributing, license]
+timestamp: 2026-10-31
+---
 # Contributing
 
 Talos is **open source, free, and community maintained**. Contributions are welcome.
@@ -188,6 +195,38 @@ version:
 
 That last one is the spec-driven part, and it is the rule most often missed. If your implementation
 proves a spec wrong, **fix the spec** — do not work around it in code.
+
+---
+
+## Page header
+
+Every wiki page opens with a short YAML header in
+[Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog) (OKF v0.1), so
+agents and search tools can index a page without parsing its prose
+([decision 104](Decision-Log#process-decisions)):
+
+```yaml
+---
+type: Feature Spec
+title: Session Console
+description: The built-in agent session console — streaming agent output and tool calls, not a shell.
+tags: [mvp, console, sessions]
+timestamp: 2026-09-23
+---
+# Session Console
+```
+
+| Field | Rule |
+| --- | --- |
+| `type` | **Required.** One of: `Index`, `Principles`, `Architecture`, `Sub-function`, `Feature Spec`, `Design Foundation`, `Process`, `Decision Log`, `Release Gate`, `Roadmap`. A new type is a new decision, not a new spelling. |
+| `title` | The page's `# H1`, word for word. |
+| `description` | One sentence saying what the page decides. Quote it if it contains `:` or `#`. |
+| `tags` | Two to four lowercase tags. Reuse existing ones (`mvp`, `post-mvp`, `design`, `safety`, `process`, `release`, `agents`, …) before inventing one. |
+| `timestamp` | The date (`YYYY-MM-DD`) of the page's last content change. A PR that edits a page bumps it. |
+| `resource` | Optional. Only for a page that documents an external object, linked by URL. |
+
+A new page gets a header **and** a row in [Home's page index](Home#page-index), with the same
+`description`. `_Sidebar` and `_Footer` get no header, because GitHub renders them on every page.
 
 ---
 

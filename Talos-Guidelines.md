@@ -1,3 +1,10 @@
+---
+type: Feature Spec
+title: Talos Guidelines
+description: The split between root guidelines only Talos developers edit and project guidelines both the user and Talos edit.
+tags: [mvp, guidelines, safety]
+timestamp: 2026-09-10
+---
 # Talos Guidelines
 
 Talos has two kinds of guidelines. **This split is what makes Talos worthy of trust.**

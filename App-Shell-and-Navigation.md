@@ -1,3 +1,10 @@
+---
+type: Feature Spec
+title: "App Shell & Navigation"
+description: "How many windows Talos has, which surface lives where, and what a notification brings the user back to."
+tags: [design, navigation, windows]
+timestamp: 2026-08-11
+---
 # App Shell & Navigation
 
 How many windows Talos has, which surface lives where, and what a notification brings the user back

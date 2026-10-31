@@ -1,3 +1,10 @@
+---
+type: Design Foundation
+title: "Foundations: States & Feedback"
+description: "The five states every surface owes, and the rule that every signal reports only what Talos actually knows."
+tags: [design, states, feedback]
+timestamp: 2026-08-11
+---
 # Foundations: States & Feedback
 
 Every Talos surface owes five states, and every signal reports only what Talos actually knows.
