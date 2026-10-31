@@ -1,9 +1,9 @@
 ---
-type: Feature Spec
-title: Session Console
-description: "The built-in agent session console: streaming agent output and tool calls, not a shell."
-tags: [mvp, console, sessions]
-timestamp: 2026-09-23
+    type: Feature Spec
+    title: Session Console
+    description: "The built-in agent session console: streaming agent output and tool calls, not a shell."
+    tags: [mvp, console, sessions]
+    timestamp: 2026-09-23
 ---
 # Session Console
 

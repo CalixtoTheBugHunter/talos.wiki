@@ -1,9 +1,9 @@
 ---
-type: Decision Log
-title: Decision Log
-description: "Every binding decision in Talos with its short reasoning, append-only, plus the build order and open questions."
-tags: [decisions, process, history]
-timestamp: 2026-10-31
+    type: Decision Log
+    title: Decision Log
+    description: "Every binding decision in Talos with its short reasoning, append-only, plus the build order and open questions."
+    tags: [decisions, process, history]
+    timestamp: 2026-10-31
 ---
 # Decision Log
 

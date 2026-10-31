@@ -1,9 +1,9 @@
 ---
-type: Sub-function
-title: "Sub-function: Advisor"
-description: "The Advisor sub-function (post-MVP): runs on a schedule, finds what could be improved and suggests it."
-tags: [post-mvp, sub-function, agents]
-timestamp: 2026-08-07
+    type: Sub-function
+    title: "Sub-function: Advisor"
+    description: "The Advisor sub-function (post-MVP): runs on a schedule, finds what could be improved and suggests it."
+    tags: [post-mvp, sub-function, agents]
+    timestamp: 2026-08-07
 ---
 # Sub-function: Advisor
 

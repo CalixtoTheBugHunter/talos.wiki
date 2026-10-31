@@ -1,9 +1,9 @@
 ---
-type: Release Gate
-title: MVP Definition of Done
-description: The checklist that must all be true for Talos v1.0 to ship.
-tags: [mvp, release, dod]
-timestamp: 2026-08-07
+    type: Release Gate
+    title: MVP Definition of Done
+    description: The checklist that must all be true for Talos v1.0 to ship.
+    tags: [mvp, release, dod]
+    timestamp: 2026-08-07
 ---
 # MVP Definition of Done
 

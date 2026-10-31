@@ -1,9 +1,9 @@
 ---
-type: Process
-title: Engineering Standards
-description: "How Talos is built, tested, reviewed and released: toolchain, CI, the spec-driven board and review rules."
-tags: [process, engineering, ci, board]
-timestamp: 2026-09-22
+    type: Process
+    title: Engineering Standards
+    description: "How Talos is built, tested, reviewed and released: toolchain, CI, the spec-driven board and review rules."
+    tags: [process, engineering, ci, board]
+    timestamp: 2026-09-22
 ---
 # Engineering Standards
 

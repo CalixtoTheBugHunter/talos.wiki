@@ -1,9 +1,9 @@
 ---
-type: Design Foundation
-title: "Foundations: Tone"
-description: "The shape of a response: its length, how many things it answers, how it carries references and how it puts decisions to the user."
-tags: [design, tone, content]
-timestamp: 2026-08-10
+    type: Design Foundation
+    title: "Foundations: Tone"
+    description: "The shape of a response: its length, how many things it answers, how it carries references and how it puts decisions to the user."
+    tags: [design, tone, content]
+    timestamp: 2026-08-10
 ---
 # Foundations: Tone
 

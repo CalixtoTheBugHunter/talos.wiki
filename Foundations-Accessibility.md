@@ -1,9 +1,9 @@
 ---
-type: Design Foundation
-title: "Foundations: Accessibility"
-description: "The mechanism behind each accessibility release-gate requirement: what the platform provides, what Talos builds, and how each is proven."
-tags: [design, accessibility, release]
-timestamp: 2026-08-11
+    type: Design Foundation
+    title: "Foundations: Accessibility"
+    description: "The mechanism behind each accessibility release-gate requirement: what the platform provides, what Talos builds, and how each is proven."
+    tags: [design, accessibility, release]
+    timestamp: 2026-08-11
 ---
 # Foundations: Accessibility
 

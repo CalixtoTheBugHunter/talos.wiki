@@ -1,9 +1,9 @@
 ---
-type: Design Foundation
-title: "Foundations: Interaction & Keyboard"
-description: "How every action is reached, which key performs it, and which key is deliberately left unbound."
-tags: [design, keyboard, accessibility]
-timestamp: 2026-08-11
+    type: Design Foundation
+    title: "Foundations: Interaction & Keyboard"
+    description: "How every action is reached, which key performs it, and which key is deliberately left unbound."
+    tags: [design, keyboard, accessibility]
+    timestamp: 2026-08-11
 ---
 # Foundations: Interaction & Keyboard
 

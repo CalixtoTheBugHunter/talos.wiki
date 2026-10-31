@@ -1,9 +1,9 @@
 ---
-type: Sub-function
-title: "Sub-function: Automator"
-description: "The Automator sub-function: user-selected, write-tier and deny-by-default, performs activities directly through the AI agent."
-tags: [mvp, sub-function, agents, safety]
-timestamp: 2026-08-07
+    type: Sub-function
+    title: "Sub-function: Automator"
+    description: "The Automator sub-function: user-selected, write-tier and deny-by-default, performs activities directly through the AI agent."
+    tags: [mvp, sub-function, agents, safety]
+    timestamp: 2026-08-07
 ---
 # Sub-function: Automator
 

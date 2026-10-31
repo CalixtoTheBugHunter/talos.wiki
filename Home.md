@@ -1,9 +1,9 @@
 ---
-type: Index
-title: Talos
-description: "Entry point and page index for the Talos wiki, the SPEC-driven source of truth for a macOS Software Development Orchestrator."
-tags: [index, overview]
-timestamp: 2026-10-31
+    type: Index
+    title: Talos
+    description: "Entry point and page index for the Talos wiki, the SPEC-driven source of truth for a macOS Software Development Orchestrator."
+    tags: [index, overview]
+    timestamp: 2026-10-31
 ---
 # Talos
 

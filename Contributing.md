@@ -1,9 +1,9 @@
 ---
-type: Process
-title: Contributing
-description: "How to contribute to open-source Talos: license, rules that must not be violated, security reporting and the Claude skills workflow."
-tags: [process, contributing, license]
-timestamp: 2026-10-31
+    type: Process
+    title: Contributing
+    description: "How to contribute to open-source Talos: license, rules that must not be violated, security reporting and the Claude skills workflow."
+    tags: [process, contributing, license]
+    timestamp: 2026-10-31
 ---
 # Contributing
 
@@ -207,14 +207,18 @@ agents and search tools can index a page without parsing its prose
 
 ```yaml
 ---
-type: Feature Spec
-title: Session Console
-description: The built-in agent session console — streaming agent output and tool calls, not a shell.
-tags: [mvp, console, sessions]
-timestamp: 2026-09-23
+    type: Feature Spec
+    title: Session Console
+    description: "The built-in agent session console: streaming agent output and tool calls, not a shell."
+    tags: [mvp, console, sessions]
+    timestamp: 2026-09-23
 ---
 # Session Console
 ```
+
+Every field line is **indented four spaces**. That is still valid YAML, and it is what makes the GitHub
+wiki show the header as a small code box under a rule instead of a run-on heading — the wiki does not
+parse frontmatter, so an unindented header renders as raw text.
 
 | Field | Rule |
 | --- | --- |

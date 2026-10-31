@@ -1,9 +1,9 @@
 ---
-type: Principles
-title: "Vision & Principles"
-description: "What Talos is, the principles every decision follows, and the budgets that make them testable."
-tags: [vision, principles, budgets]
-timestamp: 2026-08-07
+    type: Principles
+    title: "Vision & Principles"
+    description: "What Talos is, the principles every decision follows, and the budgets that make them testable."
+    tags: [vision, principles, budgets]
+    timestamp: 2026-08-07
 ---
 # Vision & Principles
 

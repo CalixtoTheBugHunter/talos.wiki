@@ -1,9 +1,9 @@
 ---
-type: Feature Spec
-title: Project Library
-description: "The per-project configuration that makes a project usable by AI agents: AI Agent, Spec Drive, Connectors, Board and Safeguards."
-tags: [mvp, project, board, agents]
-timestamp: 2026-09-21
+    type: Feature Spec
+    title: Project Library
+    description: "The per-project configuration that makes a project usable by AI agents: AI Agent, Spec Drive, Connectors, Board and Safeguards."
+    tags: [mvp, project, board, agents]
+    timestamp: 2026-09-21
 ---
 # Project Library
 

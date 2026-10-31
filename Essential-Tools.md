@@ -1,9 +1,9 @@
 ---
-type: Feature Spec
-title: Essential Tools
-description: "The tools the MVP must have to be useful, including the Monitor Screen, the Starting Guide and the accessibility gate."
-tags: [mvp, monitor, accessibility]
-timestamp: 2026-10-01
+    type: Feature Spec
+    title: Essential Tools
+    description: "The tools the MVP must have to be useful, including the Monitor Screen, the Starting Guide and the accessibility gate."
+    tags: [mvp, monitor, accessibility]
+    timestamp: 2026-10-01
 ---
 # Essential Tools
 

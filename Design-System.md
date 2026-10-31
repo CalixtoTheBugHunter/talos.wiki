@@ -1,9 +1,9 @@
 ---
-type: Design Foundation
-title: Design System
-description: "Overview of the five design foundations every Talos surface inherits, so no surface decides them twice."
-tags: [design, foundations]
-timestamp: 2026-08-10
+    type: Design Foundation
+    title: Design System
+    description: "Overview of the five design foundations every Talos surface inherits, so no surface decides them twice."
+    tags: [design, foundations]
+    timestamp: 2026-08-10
 ---
 # Design System
 
