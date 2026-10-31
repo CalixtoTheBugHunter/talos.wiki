@@ -30,9 +30,11 @@ would be a change to the Monitor, and
 
 Also tracked:
 
-- Session duration — the elapsed time **excluding what the session spent awaiting a user decision at
-  [the gate](Safeguards-and-Autonomy#the-gate-fails-closed)**, since that wait is the user's, not the
-  agent's work ([decision 101](Decision-Log#engineering-decisions))
+- Session duration — the elapsed time **excluding what the session spent awaiting a user decision —
+  at [the gate](Safeguards-and-Autonomy#the-gate-fails-closed), or at a
+  [board-conflict prompt](Project-Library#when-a-human-and-talos-move-the-same-item)**, since that
+  wait is the user's, not the agent's work
+  ([decision 101](Decision-Log#engineering-decisions), [decision 103](Decision-Log#engineering-decisions))
 - Tool-call counts
 - Approvals vs. denials
 - Retries
