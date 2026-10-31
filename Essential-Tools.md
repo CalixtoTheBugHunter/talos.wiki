@@ -124,6 +124,33 @@ release gate would then read green while saying nothing about how much it was me
 an unmeasured number presented as measured. So the figure carries its coverage — how many sessions it
 was computed from, and how many were excluded.
 
+### How token overhead is computed
+
+Per [decision 102](Decision-Log#engineering-decisions), the [< 5% budget](Vision-and-Principles#budgets-that-make-the-above-testable)
+is measured as a ratio of tokens, and this section is the one place the method is written down.
+
+| | |
+| --- | --- |
+| **Numerator** | The tokens Talos injected into the prompt, **estimated locally** — Talos sees what it injected but not how the agent's tokenizer counts it. It is the sum of the parts assembled: the sub-function's guideline, the Safeguards copy, Spec Drive, connectors, board state, and memories, plus the framing that marks droppable parts as data |
+| **Denominator** | The session's **total tokens as reported by the agent**: input, output, cache creation, and cache read — everything the agent reports for the session |
+| **Per session** | `injected ÷ session tokens` |
+| **Aggregate** | `Σ injected ÷ Σ session tokens` across measured sessions — pooled, never a mean of per-session ratios |
+| **Resumed turn** | Talos injects nothing, so it adds `0` to the numerator and its tokens to the denominator |
+
+**Attribution.** The numerator is recorded per source, not only in total, so a regression is diagnosable:
+the Monitor can say which part grew rather than only that the figure did.
+
+**Coverage.** A session whose agent reported no token count is
+[excluded](#when-the-log-format-changes), and every figure — per session and aggregate — states how many
+sessions it was computed from and how many were excluded.
+
+**The estimate is labeled.** The ratio mixes an estimated numerator with an exact denominator, so it is
+shown as an estimate wherever it appears, the same rule as
+[cost](#how-cost-is-measured).
+
+**The flag.** A figure at or above 5% is flagged on the Monitor in words and with a symbol, never by
+colour alone, per [Never by color alone](Foundations-Accessibility#never-by-color-alone).
+
 ### No proxying
 
 Talos does **not** proxy agent traffic. Intercepting the agent's own connection would be exact,
