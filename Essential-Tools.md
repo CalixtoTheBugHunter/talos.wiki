@@ -14,7 +14,7 @@ The MVP must have these to be useful.
 ## Monitor Screen
 
 Tracks **token cost, application performance, and success rate**. It is readable by the guidelines
-so Talos can identify problems in its own use and self-improve.
+so Talos can identify problems in its own use and self-improve ([decision 105](Decision-Log#engineering-decisions)).
 
 ### How cost is measured
 
